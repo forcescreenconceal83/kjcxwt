@@ -1,0 +1,1883 @@
+<!-- free signals: https://194-242-56-10.sslip.io/m/gh -->
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0a0b0f">
+<title>筛股 · P的初航</title>
+<link rel="icon" href="/static/memes/开心.png">
+<!-- 主题预设（样式生效前落定 data-theme，避免闪白） -->
+<script>try{var _t=localStorage.getItem('shaigu.theme');var _ok=['dark','light','pink','blue','beige'];document.documentElement.setAttribute('data-theme',_ok.indexOf(_t)>=0?_t:'dark');}catch(e){document.documentElement.setAttribute('data-theme','dark');}</script>
+<link rel="stylesheet" href="/static/style.css?v=20261109a">
+<link rel="stylesheet" href="/static/bfilter.css?v=20261109a">
+<link rel="stylesheet" href="/static/monitor.css?v=20261109a">
+<link rel="stylesheet" href="/static/ta.css?v=20261109a">
+<link rel="stylesheet" href="/static/idxhub.css?v=20261109a">
+<link rel="stylesheet" href="/static/shell.css?v=20261109a">
+</head>
+<body>
+
+<!-- 背景装饰（极光 + 网格） -->
+<div class="bg-deco" aria-hidden="true">
+  <i class="bg-orb o1"></i><i class="bg-orb o2"></i><i class="bg-orb o3"></i><i class="bg-grid"></i>
+</div>
+
+<div class="ix-flash" id="ixFlash" hidden>
+  <div class="ix-flash-bd" id="ixFlashBd"></div>
+  <div class="ix-flash-box" role="dialog" aria-modal="true" aria-label="全球风险快照">
+    <header class="ix-fb-head">
+      <div class="ix-fb-title">
+        <span class="ix-fb-dot" id="ixFlashDot"></span>
+        <b>全球风险快照</b>
+        <span class="ix-fb-sub" id="ixFlashSub">正在拉取数据…</span>
+      </div>
+      <div class="ix-fb-ops">
+        <button class="ix-btn ix-btn-ghost" id="ixFlashRefresh" title="重新抓取（跳过 45 秒缓存）">↻</button>
+        <button class="ix-btn ix-btn-main" id="ixFlashAnalyze" title="重新分析并跳到详细结果">⚡ 一键分析</button>
+        <button class="ix-btn" id="ixFlashGo">📊 进入指数指标</button>
+        <button class="ix-x" id="ixFlashClose" title="关闭（Esc）">✕</button>
+      </div>
+    </header>
+    <div class="ix-fb-body">
+      <div class="ix-prog" id="ixFlashProg" hidden>
+        <div class="ix-prog-bar"><i id="ixFlashProgFill"></i></div>
+        <span class="ix-prog-txt" id="ixFlashProgTxt">准备中…</span>
+      </div>
+      <div class="ix-hero" id="ixFlashHero"></div>
+      <div class="ix-banner" id="ixFlashBanner" hidden></div>
+      <div class="ix-temp" id="ixFlashTemp"></div>
+      <div class="ix-theme" id="ixFlashTheme" hidden></div>
+      <div class="ix-sec-title">🔍 今日联动信号</div>
+      <div class="ix-analysis" id="ixFlashSignals"></div>
+    </div>
+    <footer class="ix-fb-foot">
+      <span>VIX 为美东收盘（A 股开盘前已知，滞后一根） · A50 / 布伦特为连续合约 · 基差为主连口径</span>
+      <span style="margin-left:auto">风险温度只是环境读数，不是买卖信号</span>
+    </footer>
+  </div>
+</div>
+
+<div class="app" id="app">
+
+  <!-- ==================== 侧边栏 ==================== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-brand">
+      <div class="brand">
+    <img id="brandAvatar" class="brand-avatar" src="/static/memes/表情套组_默认_你好！.png" alt="hi" />
+    <div>
+      <h1>筛股 <span class="brand-sub">MaidenArknights</span></h1>
+      <div class="brand-tag">P的初航 <img class="brand-meme" src="/static/memes/表情套组_默认_谢谢！.png" alt="thanks" /></div>
+    </div>
+  </div>
+      <button class="sb-toggle" id="sbToggle" title="折叠 / 展开侧栏（Ctrl+B）" aria-label="折叠侧栏">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+             stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
+    </div>
+
+    <nav class="sb-nav" id="sbNav" aria-label="功能导航">
+<div class="sb-group" data-g="0">
+  <div class="sb-group-t"><span>选股工作台</span><em>SELECTION</em></div>
+  <button class="tab active" data-tab="condition" data-label="条件筛选" data-desc="15 个形态 / 估值 / 股息 / BOLL 条件自由组合" title="15 个形态 / 估值 / 股息 / BOLL 条件自由组合"><span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg></span><span class="tab-label">条件筛选</span><span class="tab-kbd"></span></button>
+  <button class="tab" data-tab="pattern" data-label="形态打分" data-desc="经典形态 + 短线快拍，按健康度打分" title="经典形态 + 短线快拍，按健康度打分"><span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-6 4 3 5-8 4 4"/></svg></span><span class="tab-label">形态打分</span><span class="tab-kbd"></span></button>
+  <button class="tab" data-tab="r9" data-label="9Reverse9" data-desc="神奇九转「即将到达买入九转」" title="神奇九转「即将到达买入九转」"><span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.2 5.6"/><path d="M20 5v6h-6"/></svg></span><span class="tab-label">9Reverse9</span><span class="tab-kbd"></span></button>
+  <button class="tab" data-tab="beton" data-label="Bet on" data-desc="年度级长期布局：买点档 / 评分 / 周期" title="年度级长期布局：买点档 / 评分 / 周期"><span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/></svg></span><span class="tab-label">Bet on</span><span class="tab-kbd"></span></button>
+</div>
+<div class="sb-group" data-g="1">
+  <div class="sb-group-t"><span>机会雷达</span><em>RADAR</em></div>
+  <button class="tab" data-tab="ant" data-label="蚂蚁呀欸" data-desc="底部四层扫描 + 样本形态匹配" title="底部四层扫描 + 样本形态匹配"><span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18" cy="12" r="1.7"/><path d="M4 7.5h16M4 16.5h16"/></svg></span><span class="tab-label">蚂蚁呀欸</span><span class="tab-kbd"></span></button>
+  <button class="tab" data-tab="similar" data-label="相似股" data-desc="按历史走势找最像的股票" title="按历史走势找最像的股票"><span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v18M16 3v18"/><path d="M8 8.5h8M8 15.5h8"/></svg></span><span class="tab-label">相似股</span><span class="tab-kbd"></span></button>
+  <button class="tab" data-tab="alert" data-label="前瞻预警" data-desc="日历 / 潜伏 / 冷门 / 拥挤 / 产业链 / 宏观" title="日历 / 潜伏 / 冷门 / 拥挤 / 产业链 / 宏观"><span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8.5a6 6 0 1 0-12 0c0 6.5-3 6.5-3 8.5h18c0-2-3-2-3-8.5"/><path d="M10 20.5h4"/></svg></span><span class="tab-label">前瞻预警</span><span class="tab-kbd"></span></button>
+</div>
+<div class="sb-group" data-g="2">
+  <div class="sb-group-t"><span>市场罗盘</span><em>MACRO</em></div>
+  <button class="tab" data-tab="cycle" data-label="大周期" data-desc="通道位置与未来几年推演" title="通道位置与未来几年推演"><span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.6 8.4l-2.1 5.1-5.1 2.1 2.1-5.1z"/></svg></span><span class="tab-label">大周期</span><span class="tab-kbd"></span></button>
+  <button class="tab" data-tab="futures" data-label="期货视察" data-desc="商品期货强弱与股市联动" title="商品期货强弱与股市联动"><span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v18M18 3v18M6 8h12M6 16h12"/></svg></span><span class="tab-label">期货视察</span><span class="tab-kbd"></span></button>
+  <button class="tab" data-tab="idxhub" data-label="指数指标" data-desc="VIX / A50 / 布伦特 / 恒生 + 基差" title="VIX / A50 / 布伦特 / 恒生 + 基差"><span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c3 3.4 3 14.6 0 18M12 3c-3 3.4-3 14.6 0 18"/></svg></span><span class="tab-label">指数指标</span><span class="tab-kbd"></span></button>
+  <button class="tab" data-tab="kline" data-label="行情查看" data-desc="站内 K 线工作站" title="站内 K 线工作站"><span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4v16M18 4v16"/><rect x="3.2" y="8" width="5.6" height="6" rx="1.2"/><rect x="15.2" y="10" width="5.6" height="7" rx="1.2"/></svg></span><span class="tab-label">行情查看</span><span class="tab-kbd"></span></button>
+</div>
+<div class="sb-group" data-g="3">
+  <div class="sb-group-t"><span>深度工具</span><em>LAB</em></div>
+  <button class="tab" data-tab="ta" data-label="技术分析" data-desc="六维评分 + 形态回测" title="六维评分 + 形态回测"><span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15l12-12 6 6-12 12z"/><path d="M7.5 10.5l2 2M11 7l2 2M14.5 3.5l2 2"/></svg></span><span class="tab-label">技术分析</span><span class="tab-kbd"></span></button>
+  <button class="tab" data-tab="monitor" data-label="盯盘" data-desc="七维盘面透视" title="七维盘面透视"><span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="3"/></svg></span><span class="tab-label">盯盘</span><span class="tab-kbd"></span></button>
+  <button class="tab" data-tab="bfilter" data-label="数据过滤" data-desc="BOLL 过滤器 + 大盘状态闸" title="BOLL 过滤器 + 大盘状态闸"><span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5h17l-6.6 7.6V19l-3.8 2v-8.4z"/></svg></span><span class="tab-label">数据过滤</span><span class="tab-kbd"></span></button>
+</div>
+<div class="sb-group" data-g="4">
+  <div class="sb-group-t"><span>实验田</span><em>SANDBOX</em></div>
+  <button class="tab" data-tab="strategy" data-label="Sequoia" data-desc="海龟突破 / 均线放量 / 旗形整理" title="海龟突破 / 均线放量 / 旗形整理"><span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V9"/><path d="M12 9L7 3.5M12 9l5-5.5M12 15l-4-4M12 15l4-4"/></svg></span><span class="tab-label">Sequoia</span><span class="tab-kbd"></span></button>
+  <button class="tab" data-tab="bili" data-label="仅供学习" data-desc="B 站 UP 主内容里的股票提及" title="B 站 UP 主内容里的股票提及"><span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5l9-4.2 9 4.2-9 4.2z"/><path d="M7 11.2v4.8c0 1.5 2.2 2.6 5 2.6s5-1.1 5-2.6v-4.8"/></svg></span><span class="tab-label">仅供学习</span><span class="tab-kbd"></span></button>
+</div>
+    </nav>
+
+    <div class="sb-foot">
+      <button class="sb-status" id="sbStatus" title="数据状态 · 点击查看详情">
+        <span class="sbs-dot" id="sbsDot"></span>
+        <span class="sbs-txt">
+          <b id="sbsMain">读取中…</b>
+          <em id="sbsSub">—</em>
+        </span>
+      </button>
+      <button class="sb-cmd" id="btnCmd" title="命令面板（Ctrl+K）">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+             stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <span>快速跳转</span><kbd>Ctrl K</kbd>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ==================== 工作区 ==================== -->
+  <div class="workspace">
+
+    <header class="topbar">
+      <div class="tb-left">
+        <div class="crumb">
+          <span class="crumb-g" id="crumbGroup">选股工作台</span>
+          <span class="crumb-sep">/</span>
+          <b class="crumb-n" id="crumbName">条件筛选</b>
+        </div>
+        <div class="tb-status" id="tbStatus">
+          <span class="tbs-item" id="tbDataDate"><i class="dot"></i>数据 —</span>
+          <span class="tbs-item" id="tbRange"><i class="dot accent"></i>范围 全部</span>
+        </div>
+      </div>
+      <div class="tb-right">
+<div class="tb-core">
+<div class="range-picker" id="rangePicker" title="先选股票范围，所有筛选都以此为基准">
+      <button data-range="all" class="active">全部</button>
+      <button data-range="sh">沪市</button>
+      <button data-range="sz">深市</button>
+      <button data-range="bj">北交所</button>
+    </div>
+<span class="range-badge" id="rangeBadge" hidden>全部</span>
+</div>
+<div class="tb-actions">
+<button class="btn btn-primary" id="btnSync" title="按当前范围增量同步最新行情">⬇ 同步数据</button>
+<span class="theme-anchor">
+      <button class="btn btn-ghost" id="btnTheme" title="外观调整（5 套主题 · 记忆选择）">🎨 外观</button>
+      <!-- 外观调整面板：5 套主题，点击即切换 -->
+      <div class="theme-pop" id="themePop" hidden>
+        <div class="theme-pop-head">🎨 外观调整<em>点击即切换，自动记忆</em></div>
+        <button type="button" class="theme-item" data-theme="dark">
+          <span class="theme-sw"><i style="background:#151a24"></i><i style="background:#e8b64c"></i></span>
+          <b>暗色</b><em>罗德岛终端</em>
+        </button>
+        <button type="button" class="theme-item" data-theme="light">
+          <span class="theme-sw"><i style="background:#f1eee8"></i><i style="background:#9a5f1c"></i></span>
+          <b>亮色</b><em>羊皮纸</em>
+        </button>
+        <button type="button" class="theme-item" data-theme="pink">
+          <span class="theme-sw"><i style="background:#f2ebee"></i><i style="background:#a65268"></i></span>
+          <b>粉色</b><em>樱花</em>
+        </button>
+        <button type="button" class="theme-item" data-theme="blue">
+          <span class="theme-sw"><i style="background:#edf1f5"></i><i style="background:#4f6f9f"></i></span>
+          <b>蓝色</b><em>静谧</em>
+        </button>
+        <button type="button" class="theme-item" data-theme="beige">
+          <span class="theme-sw"><i style="background:#f3efe6"></i><i style="background:#8a6a28"></i></span>
+          <b>米色</b><em>燕麦</em>
+        </button>
+      </div>
+    </span>
+<button class="btn btn-ghost tb-more-btn" id="tbMoreBtn" title="更多工具"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg><span>更多</span></button>
+<div class="tb-more-pop" id="tbMorePop" hidden>
+<button class="btn btn-ghost" id="btnRefreshMeta" title="刷新股票列表与板块">🔄 刷新信息</button>
+<button class="btn btn-ghost" id="btnDivTiming" title="分红时点预测：按个股分红习惯，本周只需排查哪些股（可减少同步请求量）">🗓 分红时点</button>
+<button class="btn btn-ghost" id="btnIdxFlash" title="打开全球风险快照（VIX / A50 / 布伦特 / 恒生 + 境内期现结构）">🌐 全球快照</button>
+<button class="btn btn-ghost" id="btnTdxSync" title="通达信 TCP 通道：逐股日线主数据源（8 连接、默认不限速，全市场约 20 秒）；盘中自动过滤当天未完成 bar，只覆盖已完成交易日，不删本地数据">⬇ TDX 同步</button>
+<label class="sync-checkbox" title="是否同步估值水平数据（PE/PB），默认开启">
+      <input type="checkbox" id="syncWithValuation" checked />含估值
+    </label>
+<label class="sync-checkbox" title="是否同步分红股息数据，默认开启">
+      <input type="checkbox" id="syncWithDividend" checked />含分红
+    </label>
+</div>
+</div>
+      </div>    </header>
+
+<div class="ticker-bar" id="tickerBar" hidden>
+  <span class="ticker-label">📡 快讯</span>
+  <div class="ticker-viewport"><div class="ticker-track" id="tickerTrack"></div></div>
+  <button class="ticker-refresh" id="tickerRefresh" title="刷新滚动字幕（跳过缓存重新拉取）">⟳</button>
+</div>
+
+<div class="sync-bar" id="syncBar" hidden>
+  <div class="sync-text" id="syncText">同步中…</div>
+  <div class="sync-progress"><div class="sync-progress-fill" id="syncFill"></div></div>
+  <button class="sync-toggle" id="syncToggle">日志 ▾</button>
+  <div class="sync-logs" id="syncLogs"></div>
+</div>
+<div class="fresh-tip" id="freshTip" hidden>
+  <span class="fresh-tip-text" id="freshTipText"></span>
+  <button class="fresh-tip-btn" id="freshTipSync">⬇ 立即同步</button>
+  <button class="fresh-tip-close" id="freshTipClose" title="今天不再提示">✕</button>
+</div>
+
+    <main class="main">
+      <div class="main-inner" id="mainInner">
+<section class="panel active" id="tab-condition">
+    <div class="panel-head">
+      <h2>条件筛选</h2>
+      <p>15 个形态 / 估值 / 股息 / 市场 / BOLL 条件，勾选多个取交集。</p>
+    </div>
+    <!-- 预设组合（一键套用条件 + 阈值，不挤占原布局，独立成条） -->
+    <div class="cond-presets" id="condPresets">
+      <div class="cp-head">
+        <span class="cp-title">🎯 预设组合</span>
+        <span class="cp-tip">点卡片一键套用该组合的条件与阈值 · 各组合互不影响</span>
+        <button class="btn btn-ghost btn-sm" id="btnCondReset" title="把所有条件与阈值恢复为出厂默认">↺ 恢复默认</button>
+      </div>
+      <div class="cp-grid" id="cpGrid"></div>
+      <div class="cp-slots" id="cpSlots"></div>
+      <div class="cp-msg" id="cpMsg"></div>
+    </div>
+    <div class="actions" style="margin-top:0">
+      <button class="btn btn-ghost" id="btnCondAll">全选</button>
+      <button class="btn btn-ghost" id="btnCondNone">清空</button>
+      <button class="btn btn-primary" id="btnRunCond">▶ 按条件筛选</button>
+    </div>
+    <div class="cond-grid" id="condGrid"></div>
+    <details class="adv-params">
+      <summary>⚙ 阈值参数（可调，默认即原版设计值）</summary>
+      <div class="adv-grid">
+        <label>上升通道天数 <input type="number" id="pChannelDays" value="60" min="10" max="250" /></label>
+        <label>通道 R² 下限 <input type="number" id="pChannelR2" value="0.6" min="0" max="1" step="0.05" /></label>
+        <label>回踩观察天数 <input type="number" id="pPullbackDays" value="20" min="5" max="120" /></label>
+        <label>支撑均线(日) <input type="number" id="pSupportMa" value="20" min="5" max="120" /></label>
+        <label>回踩容差(%) <input type="number" id="pPullbackTol" value="2" min="0.5" max="10" step="0.5" /></label>
+        <label>小阳天数 <input type="number" id="pSmallYangDays" value="5" min="2" max="20" /></label>
+        <label>小阳最大涨幅(%) <input type="number" id="pSmallYangMax" value="3" min="1" max="9.9" step="0.5" /></label>
+        <label>W底观察天数 <input type="number" id="pWBottomDays" value="60" min="20" max="250" /></label>
+        <label>W底低点差(%) <input type="number" id="pWBottomTol" value="3" min="0.5" max="15" step="0.5" /></label>
+        <label>背离观察天数 <input type="number" id="pDivergenceDays" value="60" min="20" max="250" /></label>
+        <label>RSI 周期 <input type="number" id="pRsiDays" value="14" min="5" max="30" /></label>
+        <label>估值回看年数 <input type="number" id="pValYears" value="10" min="3" max="15" /></label>
+        <label>PE 分位上限(%) <input type="number" id="pPePercentile" value="10" min="1" max="50" /></label>
+        <label>PB 分位上限(%) <input type="number" id="pPbPercentile" value="10" min="1" max="50" /></label>
+        <label>估值最少行数 <input type="number" id="pMinValRows" value="120" min="20" max="1200" /></label>
+        <label>股息率下限(%) <input type="number" id="pDivYieldMin" value="3" min="0.5" max="15" step="0.5" /></label>
+        <label>次新股排除(天) <input type="number" id="pNewStockDays" value="365" min="0" max="1000" /></label>
+        <label class="adv-check"><input type="checkbox" id="pExcludeSt" checked /> 剔除 ST/退市</label>
+      </div>
+      <div class="adv-sub">📉 BOLL 布林带（⑭ 下轨支撑低吸）</div>
+      <div class="adv-grid">
+        <label>布林周期(日) <input type="number" id="pBollN" value="20" min="5" max="120" /></label>
+        <label>标准差倍数 k <input type="number" id="pBollK" value="2" min="1" max="4" step="0.1" /></label>
+        <label>触及下轨容差(%) <input type="number" id="pBollTouchTol" value="1" min="0" max="10" step="0.5" /></label>
+        <label>收回幅度/带宽 <input type="number" id="pBollReboundRatio" value="0.3" min="0" max="1" step="0.05" /></label>
+        <label>信号有效天数 <input type="number" id="pBollMaxTrendDays" value="3" min="1" max="30" /></label>
+      </div>
+      <div class="adv-sub">📈 BOLL 布林带（⑮ 中轨突破多头）</div>
+      <div class="adv-grid">
+        <label>突破量比下限 <input type="number" id="pBollBreakVol" value="1.2" min="0.5" max="5" step="0.1" /></label>
+        <label>带宽开口下限 <input type="number" id="pBollBreakWiden" value="0.95" min="0.5" max="3" step="0.05" /></label>
+        <label>刚突破观察天数 <input type="number" id="pBollBreakDays" value="5" min="1" max="30" /></label>
+        <label>首次突破回看(日) <input type="number" id="pBollBreakLookback" value="10" min="1" max="60" /></label>
+        <label class="adv-check"><input type="checkbox" id="pBollBreakMa60" checked /> 需站上60日均线</label>
+      </div>
+    </details>
+    <div class="result-meme" id="condMeme" hidden>
+      <img src="" alt="meme" />
+      <div class="result-meme-text">
+        <div class="meme-big"></div>
+        <div class="meme-sub"></div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-ghost" id="btnCondCsv" title="下载当前结果 CSV">⬇ 下载 CSV</button>
+    </div>
+    <div class="results">
+      <table class="result-table" id="condTable">
+        <thead></thead><tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+<section class="panel" id="tab-pattern">
+    <div class="panel-head">
+      <h2>形态打分</h2>
+      <p>两种用法：<b>🪄 经典形态</b> 与 40 个经典底部/顶部样本比对打分；<b>⚡ 短线快拍</b> 按 4 类短线机会筛选（周期震荡 / 即将大涨 / 反弹动能 / 即将反弹）。</p>
+    </div>
+    <div class="sub-tabs" id="patternSubTabs">
+      <button type="button" class="sub-tab active" data-sub="classic">🪄 经典形态</button>
+      <button type="button" class="sub-tab" data-sub="snap">⚡ 短线快拍</button>
+    </div>
+    <div class="sub-panel" id="patternSubClassic">
+      <p class="sub-note">评分 = 60% 形态相似 + 40% 结构分（0-100）：≥75 强匹配 · 60-74 较匹配 · 45-59 弱匹配；顶部形态 ×0.5；同分时已入档（A/B/C）优先。</p>
+    <div class="controls">
+      <label>最低匹配度
+        <input type="number" id="patternMinScore" value="60" min="0" max="100" step="5" />
+      </label>
+      <label class="inline"><input type="checkbox" id="patternOnlyBottom" checked /> 只看底部形态</label>
+      <label class="inline"><input type="checkbox" id="patternOnlyTop" /> 只看顶部形态（逃顶）</label>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" id="btnRunPattern">▶ 开始打分</button>
+      <button class="btn btn-ghost" id="btnPatternCsv" title="下载当前结果 CSV">⬇ 下载 CSV</button>
+      <span class="hint">全市场打分较慢，请耐心等待一会儿…</span>
+    </div>
+    <div class="result-meme" id="patternMeme" hidden>
+      <img src="" alt="meme" />
+      <div class="result-meme-text">
+        <div class="meme-big"></div>
+        <div class="meme-sub"></div>
+      </div>
+    </div>
+    <div class="results">
+      <table class="result-table" id="patternTable">
+        <thead></thead><tbody></tbody>
+      </table>
+    </div>
+    </div><!-- /#patternSubClassic -->
+
+    <!-- ===== 形态打分 · 短线快拍（子页签） ===== -->
+    <div class="sub-panel" id="patternSubSnap" hidden>
+      <p class="sub-note">4 个子模式<strong>可多选</strong>，各自给 0~100 分，<strong>总分 = 命中模式里的最高分</strong>；同一只股票命中多个模式时会并列写出。
+        <b>🔄 周期震荡</b> 短周期内振幅明显、顶底交替、节奏有持续性 ·
+        <b>🚀 即将大涨</b> 缩量到极致 + 位置低 + 波动收缩（看 1~2 天）·
+        <b>💪 反弹动能</b> V 型回踩后收在区间上沿、动能最强（右侧，可即时买入）·
+        <b>🪃 即将反弹</b> 回踩缩量 + 贴着支撑 + 出现止跌信号（看 1~2 天，左侧）。</p>
+      <details class="doc-note">
+        <summary>ℹ 方法论与修正说明（点击展开）</summary>
+      <p class="src-note">方法论取自「短周期大涨股量化识别」与「形态匹配」两份研究报告，并做批判性修正：
+        位置 / 量能 / 带宽等门槛<strong>一律用全市场横截面分位数</strong>（研究样本仅 7 只 40 段，生存者偏差重，绝对阈值不可照搬）；
+        <strong>年线 MA250 默认一票否决</strong>（40 段主升浪无一例发生在年线下方）；不使用未来函数，只吃 t 时刻及之前的收盘数据。</p>
+      </details>
+      <div class="controls">
+        <label>最低分
+          <input type="number" id="snapMinScore" value="60" min="0" max="100" step="5" />
+        </label>
+        <label class="inline"><input type="checkbox" id="snapAboveMA250" checked /> 只看年线上方（趋势未破）</label>
+      </div>
+      <div class="controls">
+        <label class="inline"><input type="checkbox" id="snapModeA" checked /> 🔄 周期震荡</label>
+        <label class="inline"><input type="checkbox" id="snapModeB" checked /> 🚀 即将大涨</label>
+        <label class="inline"><input type="checkbox" id="snapModeC" checked /> 💪 反弹动能</label>
+        <label class="inline"><input type="checkbox" id="snapModeD" checked /> 🪃 即将反弹</label>
+      </div>
+      <details class="adv-params">
+        <summary>⚙ 快拍参数（可调，默认即设计值）</summary>
+        <div class="adv-grid">
+          <label>ZigZag 阈值(%) <input type="number" id="snapZzThr" value="12" min="3" max="40" step="1" /></label>
+          <label>周期回看(日) <input type="number" id="snapCycleLookback" value="180" min="60" max="400" step="10" /></label>
+          <label>最小20日均额(亿) <input type="number" id="snapMinAmt" value="1" min="0" max="50" step="0.5" /></label>
+          <label>最小流通市值(亿) <input type="number" id="snapMinMktcap" value="30" min="0" max="500" step="10" /></label>
+          <label>年化波动率下限%(0=不限) <input type="number" id="snapMinVol" value="0" min="0" max="120" step="5" /></label>
+          <label>最少上市天数 <input type="number" id="snapMinListed" value="250" min="60" max="1000" step="10" /></label>
+          <label>价格下限(元) <input type="number" id="snapMinPrice" value="3" min="0" max="100" step="1" /></label>
+          <label>价格上限(元) <input type="number" id="snapMaxPrice" value="400" min="20" max="3000" step="10" /></label>
+        </div>
+      </details>
+      <div class="actions">
+        <button class="btn btn-primary" id="btnRunSnap">▶ 开始快拍</button>
+        <button class="btn btn-ghost" id="btnSnapCsv" title="下载当前结果 CSV">⬇ 下载 CSV</button>
+        <span class="hint">全市场扫描（约 10 秒），结果按总分降序。</span>
+      </div>
+      <div class="result-meme" id="snapMeme" hidden>
+        <img src="" alt="meme" />
+        <div class="result-meme-text">
+          <div class="meme-big"></div>
+          <div class="meme-sub"></div>
+        </div>
+      </div>
+      <div class="results">
+        <table class="result-table" id="snapTable">
+          <thead></thead><tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+<section class="panel" id="tab-r9">
+    <div class="panel-head">
+      <h2>9Reverse9 · 神奇九转</h2>
+      <details class="doc-note">
+        <summary>ℹ 判据口径与统计说明（点击展开）</summary>
+      <p><b>程序一</b>：筛出符合条件的股票，三个维度<strong>并存、可叠加</strong>：
+        <b>① 即将到达</b>（还差 ≤N 个周期）、<b>② 当天达成</b>（信号日当天，游程恰好到 9）、
+        <b>③ 已达成后 x 个交易日</b>（x = 1 / 2 / 3，指信号日<strong>之后第 x 个交易日</strong>，不含信号当天；
+        <strong>固定日线口径</strong>，不受下方周期选择影响）。
+        <b>程序二</b>：拉长历史找出全部买入 / 卖出九转信号，在信号 <strong>±5 个周期</strong>内定位真正反转日 ——
+        买入记 <b>n</b>（<i>9Rev n天后开始真正反弹</i>）、卖出记 <b>m</b>（<i>9Rev 提前m天开始下行</i>），
+        负值表示拐点落在信号另一侧。</p>
+      <p class="src-note">口径：收盘价连续 9 个<strong>周期</strong>低于 / 高于 4 个周期前 → 买入 / 卖出九转；反转须被<strong>拐点之后</strong>的行情确认，全程不含未来函数。
+        <b>周期</b>可选 日线 / 周线 / 月线，三者各自独立成立（周线的「4 个周期前」= 4 周，月线 = 4 个月），
+        勾选多个即<strong>叠加筛选</strong>：各周期<strong>先分别筛选、再整体并集</strong>（叠加是加分项，不是入选门槛），
+        n / m 的单位随周期走（日 / 周 / 月），互不混算。
+        ★ <strong>周期选择只影响 ①「还剩 xxx」与 ②「当天达成」</strong>；③「已达成后 x」<strong>固定为日线口径</strong>（勾选 ③ 时日线自动加入筛选）。
+        三个维度<strong>同样先分别判定、再取并集</strong>；⚠ ③ 只认<strong>恰好</strong>过了 x 个<strong>交易日</strong>，已过 4 个而只选了 1/2/3 时<strong>不入选</strong>。
+        <b>排序</b>：同时勾选 ≥2 个维度时先按 <b>当天九转 &gt; 即将 &gt; 已过九转</b> 分档，档内再按「历史样本量收缩后的平均 n」升序
+        （越小越靠前），避免「只出现过 1 次恰好见底」的股票霸榜；K 可调，设 0 即关闭收缩。单维度时不分档，直接按平均 n 排。
+        实测：多数卖出九转的<strong>真顶落在信号之后</strong>，更像「提前预警」而非见顶确认（比例见扫描汇总条）。</p>
+      </details>
+    </div>
+
+    <div class="controls">
+      <label title="设 0 = 关闭「即将」这一维度（只看「当天达成 / 已达成后 x」）">「即将」= 还差 ≤
+        <input type="number" id="r9Near" value="2" min="0" max="8" step="1" /> 个周期到达买入九转
+      </label>
+      <label class="inline" title="游程恰好停在 9（信号当天）。开启后排序会按「当天 &gt; 即将 &gt; 已过」分档"><input type="checkbox" id="r9Triggered" /> 含「当天达成第 9 个」（当天九转）</label>
+      <label class="r9-after-label" title="已达成第 9 个之后，信号发出的第 x 个交易日仍在延续。x=1 即信号后第 1 个交易日（不含信号当天，当天请用左边的「当天达成」）。可多选，取并集；全不选 = 关闭该维度。★ 固定日线口径：不受右侧「周期」选择影响">
+        <span class="r9-after-cap">已达成后</span>
+        <span class="r9-afters" id="r9Afters">
+          <label class="r9-achip"><input type="checkbox" class="r9-after-cb" value="1" /> 1</label>
+          <label class="r9-achip"><input type="checkbox" class="r9-after-cb" value="2" /> 2</label>
+          <label class="r9-achip"><input type="checkbox" class="r9-after-cb" value="3" /> 3</label>
+        </span>
+        <span class="r9-after-unit">个交易日（日线）</span>
+      </label>
+      <label class="r9-periods-label" title="勾选多个 = 叠加筛选（并集）；各周期先分别筛选再合并，参数不跨周期复用。★ 此选择只影响 ①「还剩 xxx」与 ②「当天达成」；③「已达成后 x」固定日线口径">
+        <span class="r9-periods-cap">周期（可叠加）</span>
+        <span class="r9-periods" id="r9Periods">
+          <label class="r9-pchip"><input type="checkbox" class="r9-period-cb" value="day" checked /> 日线</label>
+          <label class="r9-pchip"><input type="checkbox" class="r9-period-cb" value="week" /> 周线</label>
+          <label class="r9-pchip"><input type="checkbox" class="r9-period-cb" value="month" /> 月线</label>
+        </span>
+      </label>
+    </div>
+
+    <details class="adv-params">
+      <summary>⚙ 9Reverse9 参数（可调，默认即设计值）</summary>
+      <div class="adv-grid">
+        <label title="九转比较基准：close[t] 与 close[t-G] 比较。单位 = 各周期自己的 bar（日线=交易日、周线=周、月线=月）">九转比较基准(周期前) <input type="number" id="r9Gap" value="4" min="1" max="10" step="1" /></label>
+        <label title="|n|、|m| 上限，单位 = 各周期自己的 bar。叠加时各周期各自用自己的值">匹配容差 |n|,|m| ≤ <input type="number" id="r9Win" value="5" min="1" max="10" step="1" /></label>
+        <label title="排序分 = (Σn + K×该周期全市场均值)/(样本数 + K)；0 = 关闭收缩，退回纯平均 n。各周期独立计算，不跨周期平均">排序收缩强度 K <input type="number" id="r9ShrinkK" value="3" min="0" max="50" step="1" /></label>
+        <label title="拐点之后需出现的反向运动幅度">反转确认幅度(%) <input type="number" id="r9ConfirmPct" value="3" min="0" max="50" step="0.5" /></label>
+        <label title="反转确认观察窗口，单位 = 各周期的 bar 数（日线=10 天、周线=10 周、月线=10 个月）">反转确认窗口(周期) <input type="number" id="r9ConfirmBars" value="10" min="1" max="60" step="1" /></label>
+        <label title="历史回看年数，内部按周期自动换算成 bar 数">历史回看(年) <input type="number" id="r9HistYears" value="5" min="1" max="25" step="1" /></label>
+        <label>最少上市天数 <input type="number" id="r9MinListed" value="120" min="0" max="2000" step="10" /></label>
+        <label>最小20日均额(亿) <input type="number" id="r9MinAmt" value="0.5" min="0" max="50" step="0.5" /></label>
+        <label>价格下限(元) <input type="number" id="r9MinPrice" value="2" min="0" max="100" step="1" /></label>
+        <label>价格上限(元) <input type="number" id="r9MaxPrice" value="2000" min="20" max="5000" step="50" /></label>
+        <label>最多返回(只) <input type="number" id="r9MaxResults" value="600" min="10" max="3000" step="50" /></label>
+        <label class="adv-check"><input type="checkbox" id="r9ExcludeST" checked /> 剔除 ST / 退市</label>
+      </div>
+    </details>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="btnRunR9">▶ 开始扫描</button>
+      <button class="btn btn-ghost" id="btnR9ExpandAll" title="一键展开 / 收起全部明细">⇕ 全部展开</button>
+      <button class="btn btn-ghost" id="btnR9Csv" title="下载当前结果 CSV（含历史明细）">⬇ 下载 CSV</button>
+      <span class="hint">程序一全市场计数约 2 秒 → 程序二只对候选股拉长历史统计。</span>
+    </div>
+
+    <div class="result-meme" id="r9Meme" hidden>
+      <img src="" alt="meme" />
+      <div class="result-meme-text">
+        <div class="meme-big"></div>
+        <div class="meme-sub"></div>
+      </div>
+    </div>
+
+    <div class="results">
+      <div class="r9-summary" id="r9Summary" hidden></div>
+      <div class="r9-list" id="r9List"></div>
+    </div>
+  </section>
+
+<section class="panel" id="tab-beton">
+    <div class="panel-head">
+      <h2>Bet on · 长期布局</h2>
+      <p>目标：找出<strong>可能持续一年以上</strong>的上涨行情，回答三件事 ——
+        <b>① 能不能买</b>（买点档 + 0~100 评分）、<b>② 还能走多久</b>（按该股自身历史周期推算，单位自动切 周 / 月 / 年）、
+        <b>③ 什么时候卖</b>（目标价区间 + 卖出纪律线）。</p>
+      <details class="doc-note">
+        <summary>ℹ 诚实边界与数据口径（点击展开）</summary>
+      <p class="src-note"><b>诚实边界</b>：素材的两轮长周期研究结论都是 <code>RESEARCH_REJECTED</code> ——
+        run1 的 Deflated Sharpe 仅 0.81（&lt; 0.95）、Haircut 后夏普 1.25→0.64；run2 的「提前埋伏」净增量仅 +1.49pp、8 年 4 年为负；
+        横截面复核发现位置类因子对未来 120 日收益为<b>负向</b>。故本模块<b>不假装能预测</b>，
+        只把研究里<b>唯一未被否掉</b>的「状态基线」当主锚（实测 120 日胜率 67.94%）。</p>
+      <p class="src-note">数据：长历史来自 <code>data/hist.db</code>（1990 起、<b>前复权</b>），与主库 <code>daily</code> 合并（两库同为前复权）。
+        打分只用 <strong>t 时刻及之前</strong>的数据；周期统计需 t 之后的行情确认段落，<strong>不参与打分</strong>。不构成投资建议。</p>
+      </details>
+    </div>
+
+    <div class="controls">
+      <label>最低评分
+        <input type="number" id="boMinScore" value="65" min="0" max="100" step="5" />
+      </label>
+      <label>买点档
+        <select id="boTier">
+          <option value="">全部档位</option>
+          <option value="T2">T2 山腰确认（主推）</option>
+          <option value="T3">T3 加速/已走远</option>
+          <option value="T1">T1 启动前埋伏（低置信）</option>
+          <option value="T4">T4 观察</option>
+        </select>
+      </label>
+      <label>结果上限
+        <input type="number" id="boMaxResults" value="300" min="20" max="3000" step="20" />
+      </label>
+      <label title="按该股自身历史节奏推算的周期时长下限 —— 直接服务「持续一年以上」这个诉求；样本不足、算不出时长的股票会被排除（不做默认放行）">预估周期至少
+        <select id="boMinDur">
+          <option value="0">不限</option>
+          <option value="63">3 个月</option>
+          <option value="126">6 个月</option>
+          <option value="252">1 年</option>
+          <option value="504">2 年</option>
+        </select>
+      </label>
+      <label class="inline"><input type="checkbox" id="boWithFutures" checked /> 拉取上游商品期货（联网）</label>
+    </div>
+
+    <div class="controls">
+      <span class="bo-lbl">趋势状态（多选，默认全开）</span>
+      <label class="inline"><input type="checkbox" id="boStAbove" checked /> 趋势中·山腰确认</label>
+      <label class="inline"><input type="checkbox" id="boStExtend" checked /> 加速段·已走远</label>
+      <label class="inline"><input type="checkbox" id="boStTurning" checked /> 转折初期</label>
+      <label class="inline"><input type="checkbox" id="boStBelow" checked /> 深度沉寂</label>
+      <label class="inline"><input type="checkbox" id="boStMixed" /> 震荡无趋势（回避区）</label>
+    </div>
+
+    <details class="adv-params">
+      <summary>⚙ Bet on 参数（可调，默认即设计值）</summary>
+      <div class="adv-grid">
+        <label title="周期统计回看年数；打分因子固定用最近 500 根以上日K">周期回看(年) <input type="number" id="boHistYears" value="12" min="3" max="30" step="1" /></label>
+        <label title="「长周期」定义：涨幅下限">长周期涨幅下限(%) <input type="number" id="boLongGain" value="80" min="30" max="500" step="10" /></label>
+        <label title="「长周期」定义：跨度下限（交易日）">长周期跨度下限(日) <input type="number" id="boLongDays" value="250" min="60" max="800" step="10" /></label>
+        <label title="v4 状态机：从段内高点回撤超过该值即判定该段结束">深回撤终止线(%) <input type="number" id="boDdDeep" value="45" min="15" max="80" step="5" /></label>
+        <label title="MA60 需连续 N 日低于 MA120 才判定段结束；0=单日死叉即结束（易被均线缠绕切碎）">死叉确认(日) <input type="number" id="boDownConfirm" value="10" min="0" max="60" step="1" /></label>
+        <label title="统计「上涨段」时的最小涨幅（只影响周期统计，不影响打分）">上涨段最小涨幅(%) <input type="number" id="boCycleMinGain" value="30" min="10" max="200" step="5" /></label>
+        <label>最小20日均额(亿) <input type="number" id="boMinAmt" value="1" min="0" max="50" step="0.5" /></label>
+        <label>最小流通市值(亿) <input type="number" id="boMinMktcap" value="30" min="0" max="2000" step="10" /></label>
+        <label>最少上市天数 <input type="number" id="boMinListed" value="400" min="120" max="2000" step="20" /></label>
+        <label>价格下限(元) <input type="number" id="boMinPrice" value="3" min="0" max="100" step="1" /></label>
+        <label>价格上限(元) <input type="number" id="boMaxPrice" value="3000" min="50" max="5000" step="50" /></label>
+        <label class="adv-check"><input type="checkbox" id="boExcludeST" checked /> 剔除 ST / 退市</label>
+      </div>
+    </details>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="btnRunBeton">▶ 开始扫描</button>
+      <button class="btn btn-ghost" id="btnBetonExpandAll" title="一键展开 / 收起全部「详细」">⇕ 全部展开</button>
+      <button class="btn btn-ghost" id="btnBetonCsv" title="下载当前结果 CSV（含得分构成与周期明细）">⬇ 下载 CSV</button>
+      <span class="hint">全市场约 15 秒（长历史读取占大头）。点「详细 ▾」看入选理由与卖出纪律。</span>
+    </div>
+
+    <div class="result-meme" id="boMeme" hidden>
+      <img src="" alt="meme" />
+      <div class="result-meme-text">
+        <div class="meme-big"></div>
+        <div class="meme-sub"></div>
+      </div>
+    </div>
+
+    <div class="results">
+      <div class="bo-summary" id="boSummary" hidden></div>
+      <div class="bo-list" id="boList"></div>
+      <div class="bo-watch" id="boWatch" hidden></div>
+    </div>
+  </section>
+
+<section class="panel" id="tab-ant">
+    <div class="panel-head">
+      <h2>蚂蚁呀欸</h2>
+      <p>两种用法：<b>🧲 样本形态匹配</b> 以核心样本为中心，找当前走势相似的股票并分成
+        「周期刚刚启动 / 周期进行中」；<b>🏗 底部四层扫描</b> 是原版规则流水线（硬过滤 → 形态识别 → 综合打分 → 启动标记）。</p>
+    </div>
+    <div class="sub-tabs" id="antSubTabs">
+      <button type="button" class="sub-tab active" data-sub="sim">🧲 样本形态匹配</button>
+      <button type="button" class="sub-tab" data-sub="scan">🏗 底部四层扫描</button>
+    </div>
+
+    <!-- ===== 样本形态匹配（v2：核心样本为中心 + 多时期样本加权） ===== -->
+    <div class="sub-panel" id="antSubSim">
+      <p class="sub-note">
+        以 <b>核心样本 000759.SZ（2026/06/04~08/13）</b> 为唯一中心，另以
+        <b>多元样本</b>（跨 2021 / 2022 / 2023 / 2025 / 2026 五个时期）和
+        <b>同期样本</b>（原样本，权重已削弱）加权参考，
+        在全市场找<b>当前走势与之相似</b>的股票，并按「周期走到样本的哪一步」分成
+        <b class="sim-pill sim-start">周期刚刚启动</b> / <b class="sim-pill sim-on">周期进行中</b>。
+      </p>
+      <details class="doc-note">
+        <summary>ℹ 相似度口径与免责说明（点击展开）</summary>
+      <p class="src-note">
+        <b>综合相似度</b> = Σ(组权重 × 组内最佳相似度) / Σ(组权重)（核心 1.00 · 多元 0.75 · 同期 0.60）；
+        单模板相似度 = 100 × (0.65×价形相关 + 0.20×幅度接近度 + 0.15×量形相关)，
+        比较对象是<b>重采样后 z-score 化的对数价格路径</b>，与价格高低、涨跌幅大小无关，只看形状。
+        门槛按<b>全市场横截面分位数</b>取（不是固定分数），严格程度越高保留越少。
+        <b>本模块按需求不做样本外/过拟合检验（允许过拟合）</b>，样本量小、生存者偏差明显，排名不代表未来收益。
+      </p>
+      </details>
+
+      <div class="strict-wrap" id="antStrictWrap" data-band="std">
+        <div class="strict-head">
+          <label for="antStrict">筛选严格程度</label>
+          <span class="strict-val" id="antStrictVal">100%</span>
+          <span class="strict-chip" id="antStrictChip">标准</span>
+          <span class="strict-hint" id="antStrictHint">默认档，兼顾数量与质量</span>
+        </div>
+        <!-- step 必须为 1：色带边界 81/101/151/181 若不在步进网格上，
+             range 会把它们吸附到 80/100/150/180 → 181-200 段几乎拖不到 -->
+        <input type="range" id="antStrict" min="50" max="200" step="1" value="100"
+               aria-label="筛选严格程度 50 到 200 百分比" />
+        <div class="strict-legend" id="antStrictLegend">
+          <span data-lo="50" data-hi="80">50–80%<b>宽松</b></span>
+          <span data-lo="81" data-hi="100">81–100%<b>标准</b></span>
+          <span data-lo="101" data-hi="150">101–150%<b>较严</b></span>
+          <span data-lo="151" data-hi="180">151–180%<b>严格</b></span>
+          <span data-lo="181" data-hi="200">181–200%<b>最严</b></span>
+        </div>
+      </div>
+
+      <div class="controls">
+        <label>周期阶段
+          <select id="antsimStage">
+            <option value="">全部</option>
+            <option value="周期刚刚启动">只看周期刚刚启动</option>
+            <option value="周期进行中">只看周期进行中</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-primary" id="btnRunAntsim">▶ 开始匹配</button>
+        <button class="btn btn-ghost" id="btnAntsimCsv" title="下载当前结果 CSV">⬇ 下载 CSV</button>
+        <span class="hint" id="antsimHint"></span>
+      </div>
+
+      <div class="ant-samples">
+        <details id="antsimSamplesBox">
+          <summary>📋 样本库（3 组 · 点击展开核对）</summary>
+          <div id="antsimSamplesBody" class="as-body">加载中…</div>
+        </details>
+      </div>
+
+      <div class="result-meme" id="antsimMeme" hidden>
+        <img src="" alt="meme" />
+        <div class="result-meme-text">
+          <div class="meme-big"></div>
+          <div class="meme-sub"></div>
+        </div>
+      </div>
+
+      <div class="results">
+        <div class="antsim-sum" id="antsimSum" hidden></div>
+        <table class="result-table" id="antsimTable">
+          <thead></thead><tbody></tbody>
+        </table>
+      </div>
+    </div><!-- /#antSubSim -->
+
+    <!-- ===== 底部四层扫描（原版规则流水线） ===== -->
+    <div class="sub-panel" id="antSubScan" hidden>
+      <p class="sub-note">原版「四层流水线」：硬过滤 → 形态识别 → 综合打分 → 启动标记，
+        专抓底部吸筹、均线粘合待启动的标的。<b>分数区间（0-7）</b>：7 项得分按有效项数折算；
+        ≥5.5 优 · 4-5.4 良 · 2-3.5 观察。判据是<b>形状无关的绝对阈值</b>（振幅区间、回归 p 值等），
+        与上面的样本形态匹配是两套完全不同的口径，不要混看。</p>
+    <div class="controls">
+      <label>最低总分
+        <input type="number" id="antMinScore" value="4" min="0" max="7" step="0.5" />
+      </label>
+      <label class="inline"><input type="checkbox" id="antOnlyTrigger" /> 只看已启动/接近启动</label>
+    </div>
+    <details class="adv-params">
+      <summary>⚙ 蚂蚁参数（可调，默认即原版设计值）</summary>
+      <div class="adv-grid">
+        <label>数据回看(日) <input type="number" id="aLookback" value="300" min="120" max="500" /></label>
+        <label>最少上市天数 <input type="number" id="aMinListDays" value="250" min="40" max="500" /></label>
+        <label>流动性分位剔除 <input type="number" id="aLiquidityQ" value="0.30" min="0" max="0.9" step="0.05" /></label>
+        <label>振幅下限 <input type="number" id="aAmpMin" value="0.20" min="0.05" max="0.6" step="0.05" /></label>
+        <label>振幅上限 <input type="number" id="aAmpMax" value="0.45" min="0.1" max="1" step="0.05" /></label>
+        <label>趋势 p 值下限 <input type="number" id="aPThreshold" value="0.05" min="0.01" max="0.2" step="0.01" /></label>
+        <label>收盘位置下限 <input type="number" id="aClosePosMin" value="0.25" min="0" max="0.9" step="0.05" /></label>
+        <label>收盘位置上限 <input type="number" id="aClosePosMax" value="0.70" min="0.1" max="1" step="0.05" /></label>
+        <label>后半程量比上限 <input type="number" id="aSecondHalfVol" value="0.85" min="0.3" max="1.5" step="0.05" /></label>
+        <label>近10日量比上限 <input type="number" id="aRecent10Vol" value="0.75" min="0.2" max="1.5" step="0.05" /></label>
+        <label>涨跌量能比下限 <input type="number" id="aUpDownVol" value="1.15" min="0.5" max="3" step="0.05" /></label>
+        <label>底部抬高幅度 <input type="number" id="aBottomRise" value="0.02" min="0" max="0.2" step="0.01" /></label>
+        <label>支撑触及次数 <input type="number" id="aSupportTouch" value="2" min="1" max="10" /></label>
+        <label>均线粘合(%) <input type="number" id="aMaConverge" value="3" min="0.5" max="10" step="0.5" /></label>
+        <label>均线收敛比 <input type="number" id="aMaConvRatio" value="0.6" min="0.1" max="1" step="0.05" /></label>
+        <label>超额收益下限 <input type="number" id="aExcessReturn" value="0" min="-0.5" max="0.5" step="0.05" /></label>
+        <label>抗跌比上限 <input type="number" id="aDownside" value="0.85" min="0.3" max="2" step="0.05" /></label>
+        <label>前期跌幅下限 <input type="number" id="aPriorDrop" value="0.10" min="0" max="0.6" step="0.05" /></label>
+        <label>启动量比 <input type="number" id="aVolumeRatio" value="1.5" min="1" max="5" step="0.1" /></label>
+        <label class="adv-check"><input type="checkbox" id="aChipEnable" /> 启用筹码分析（第8项，联网较慢，仅前50名）</label>
+        <label class="adv-check"><input type="checkbox" id="aChipKeepUp" /> 筹码未改善则剔除</label>
+      </div>
+    </details>
+    <div class="actions">
+      <button class="btn btn-primary" id="btnRunAnt">▶ 蚂蚁扫描</button>
+      <button class="btn btn-ghost" id="btnAntCsv" title="下载当前结果 CSV">⬇ 下载 CSV</button>
+    </div>
+    <div class="result-meme" id="antMeme" hidden>
+      <img src="" alt="meme" />
+      <div class="result-meme-text">
+        <div class="meme-big"></div>
+        <div class="meme-sub"></div>
+      </div>
+    </div>
+    <div class="results">
+      <table class="result-table" id="antTable">
+        <thead></thead><tbody></tbody>
+      </table>
+    </div>
+    </div><!-- /#antSubScan -->
+
+    <!-- ===== 长周期版：持有个1000年试试呢？ ===== -->
+    <div class="panel-sub">
+      <h3 class="sub-title">🐢 持有个1000年试试呢？<span class="sub-tag">超长周期</span></h3>
+      <p class="sub-desc">与「蚂蚁呀欸」同源的多因子筛选，但把窗口拉长到 <b>10 / 20 / 25 / 30 年</b>：
+        从宏观视角筛出「周期波动明显 + 周期存在时间长」的股票 —— 即那些经历过多轮
+        <b>深蹲（≥35%）+ 翻倍反弹（≥70%）</b>完整循环、且周期贯穿长历史的标的。
+        股票未上市满所选窗口时，从上市日起分析。首次运行需下载全市场历史数据（约十几分钟，仅一次，之后秒出）。
+        结果表最多显示前 300 名，完整名单请点「下载 CSV」（导出当前阈值下的全量结果）。</p>
+      <div class="actions">
+        <label class="inline">周期窗口
+          <select id="ant1000Years">
+            <option value="10">10 年</option>
+            <option value="20" selected>20 年</option>
+            <option value="25">25 年</option>
+            <option value="30">30 年</option>
+          </select>
+        </label>
+        <label class="inline">最低总分
+          <input type="number" id="a1MinScore" value="4" min="0" max="7" step="0.5" style="width:64px" />
+        </label>
+        <button class="btn btn-primary" id="btnRunAnt1000" title="超长周期扫描（首次运行需下载历史数据）">🐢 持有个1000年试试呢？</button>
+        <button class="btn btn-ghost" id="btnAnt1000Csv" title="下载当前结果 CSV">⬇ 下载 CSV</button>
+        <span class="cache-tip" id="ant1000Cache">历史数据缓存：—</span>
+      </div>
+      <details class="adv-params">
+        <summary>⚙ 长周期参数（可调，默认即设计值）</summary>
+        <div class="adv-grid">
+          <label>ZigZag 反转阈值 <input type="number" id="a1Zigzag" value="0.30" min="0.1" max="0.6" step="0.05" /></label>
+          <label>循环下跌≥ <input type="number" id="a1SwingDd" value="0.35" min="0.15" max="0.8" step="0.05" /></label>
+          <label>循环上涨≥ <input type="number" id="a1SwingUp" value="0.70" min="0.3" max="3" step="0.05" /></label>
+          <label>最少上市年数 <input type="number" id="a1MinYears" value="5" min="2" max="15" /></label>
+          <label>最大回撤≥(%) <input type="number" id="a1MaxDd" value="40" min="10" max="90" /></label>
+          <label>最大反弹≥(%) <input type="number" id="a1MaxRebound" value="60" min="20" max="500" /></label>
+          <label>趋势年化≤(%) <input type="number" id="a1TrendMax" value="10" min="2" max="50" /></label>
+          <label>流动性分位剔除 <input type="number" id="a1LiqQ" value="0.30" min="0" max="0.9" step="0.05" /></label>
+          <label>熊市韧性≤ <input type="number" id="a1Downside" value="0.85" min="0.3" max="2" step="0.05" /></label>
+          <label>低位分位≤(%) <input type="number" id="a1LowPos" value="50" min="10" max="90" /></label>
+          <label>距高点回撤≥(%) <input type="number" id="a1HighDrop" value="25" min="5" max="80" /></label>
+        </div>
+      </details>
+      <div class="result-meme" id="ant1000Meme" hidden>
+        <img src="" alt="meme" />
+        <div class="result-meme-text">
+          <div class="meme-big"></div>
+          <div class="meme-sub"></div>
+        </div>
+      </div>
+      <div class="chart-wrap" style="margin-top:10px">
+        <canvas id="ant1000Chart" width="1100" height="420" hidden></canvas>
+      </div>
+      <div class="results">
+        <table class="result-table" id="ant1000Table">
+          <thead></thead><tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+<section class="panel" id="tab-similar">
+    <div class="panel-head">
+      <h2>相似股查找</h2>
+      <p>输入一只目标股，在当前范围内找：a 几乎一致 · b 走势相反 · c 时移相似（历史上它先走过的路）。</p>
+    </div>
+    <div class="controls">
+      <label>目标代码
+        <input type="text" id="similarCode" placeholder="600519" />
+      </label>
+      <label>参考窗口(日)
+        <input type="number" id="similarRefDays" value="60" min="20" max="500" />
+      </label>
+      <label>每类返回前 N
+        <input type="number" id="similarTopN" value="5" min="1" max="30" />
+      </label>
+      <label>时移搜索范围(±日)
+        <input type="number" id="similarMaxLag" value="5" min="0" max="30" />
+      </label>
+      <label>波动幅度约束
+        <select id="similarVolMode">
+          <option value="ignore">无视波动幅度（只看相关性）</option>
+          <option value="similar">波动幅度相似</option>
+        </select>
+      </label>
+      <label id="similarVolThreshWrap" hidden>波动相似阈值(%)
+        <input type="number" id="similarVolThreshold" value="50" min="5" max="200" step="5" />
+      </label>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" id="btnRunSimilar">▶ 找相似</button>
+      <button class="btn btn-ghost" id="btnSimilarCsv" title="下载当前结果 CSV">⬇ 下载 CSV</button>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="similarChart" width="1100" height="380"></canvas>
+    </div>
+    <div class="result-meme" id="similarMeme" hidden>
+      <img src="" alt="meme" />
+      <div class="result-meme-text">
+        <div class="meme-big"></div>
+        <div class="meme-sub"></div>
+      </div>
+    </div>
+    <div class="sim-blocks">
+      <div class="sim-block">
+        <h3>🦊 a 几乎一致</h3>
+        <table class="result-table small" id="similarATable"><thead></thead><tbody></tbody></table>
+      </div>
+      <div class="sim-block">
+        <h3>🐻 b 走势相反</h3>
+        <table class="result-table small" id="similarBTable"><thead></thead><tbody></tbody></table>
+      </div>
+      <div class="sim-block">
+        <h3>⏳ c 时移相似</h3>
+        <table class="result-table small" id="similarCTable"><thead></thead><tbody></tbody></table>
+      </div>
+    </div>
+  </section>
+
+<section class="panel" id="tab-alert">
+    <div class="panel-head">
+      <h2>前瞻预警</h2>
+      <p>以「提前量」为核心的预警系统：下列每个模块各回答一个不同问题，最后合成为一张<b>动作导向</b>的信号表。</p>
+    </div>
+    <div class="controls">
+      <label class="inline"><input type="checkbox" id="alertSecCalendar" checked /> 日历预警</label>
+      <label class="inline"><input type="checkbox" id="alertSecStealth" checked /> 异动侦测</label>
+      <label class="inline"><input type="checkbox" id="alertSecCold" checked /> 冷门板块</label>
+      <label class="inline"><input type="checkbox" id="alertSecNational" checked /> 国家队资金</label>
+      <span class="hint" style="margin-left:10px">名单口径（
+        <label class="inline"><input type="checkbox" id="natGrpEtf" checked /> ETF</label>
+        <label class="inline"><input type="checkbox" id="natGrpHjj" checked /> 汇金</label>
+        <label class="inline"><input type="checkbox" id="natGrpSsf" checked /> 社保</label>
+        <label class="inline"><input type="checkbox" id="natGrpZjj" checked /> 证金</label>
+      ）</span>
+      <label class="inline"><input type="checkbox" id="alertSecForeign" checked /> 外资重仓</label>
+      <label class="inline"><input type="checkbox" id="alertSecCrowding" checked /> 拥挤度监控</label>
+      <label class="inline"><input type="checkbox" id="alertSecChains" checked /> 产业链传导</label>
+      <label class="inline"><input type="checkbox" id="alertSecMacro" checked /> 宏观雷达</label>
+      <label class="inline"><input type="checkbox" id="alertSecSpecial" checked /> 特殊概念</label>
+    </div>
+    <details class="adv-params">
+      <summary>⚙ 预警参数（可调，默认即方案原版设计值）</summary>
+      <div class="adv-grid">
+        <label>日历前瞻天数 <input type="number" id="aCalHorizon" value="35" min="7" max="120" /></label>
+        <label>异动·5日涨幅下限(%) <input type="number" id="aGainMin" value="6" min="1" max="30" step="0.5" /></label>
+        <label>异动·5日净流入下限(亿) <input type="number" id="aInflowMin" value="3" min="0.5" max="50" step="0.5" /></label>
+        <label>异动·换手分位上限(%) <input type="number" id="aTurnoverPctMax" value="60" min="10" max="99" step="5" /></label>
+        <label>出货·5日涨幅下限(%) <input type="number" id="aHotGain" value="20" min="5" max="50" step="1" /></label>
+        <label>出货·换手分位下限(%) <input type="number" id="aHotTurnoverPct" value="80" min="50" max="99" step="5" /></label>
+        <label>冷门·观察窗口(日) <input type="number" id="aColdWindow" value="60" min="20" max="250" /></label>
+        <label>冷门·Top N <input type="number" id="aColdTopN" value="3" min="1" max="10" /></label>
+        <label>冷门·额占比权重 <input type="number" id="aWAmt" value="0.35" min="0" max="1" step="0.05" /></label>
+        <label>冷门·换手权重 <input type="number" id="aWTur" value="0.35" min="0" max="1" step="0.05" /></label>
+        <label>冷门·涨幅权重 <input type="number" id="aWGain" value="0.30" min="0" max="1" step="0.05" /></label>
+        <label>国家队·观察天数（兼容参数，新口径未用） <input type="number" id="aNatlDays" value="5" min="1" max="20" /></label>
+        <label>拥挤·换手分位阈值 <input type="number" id="aCrowdTurnover" value="0.90" min="0.5" max="1" step="0.05" /></label>
+        <label>拥挤·量能分位阈值 <input type="number" id="aCrowdAmount" value="0.90" min="0.5" max="1" step="0.05" /></label>
+        <label>拥挤·20日涨幅下限(%) <input type="number" id="aCrowdGain" value="15" min="5" max="60" step="1" /></label>
+        <label>拥挤·触发项数(原版3) <input type="number" id="aCrowdTrigger" value="2" min="1" max="4" /></label>
+        <label>外资·重仓Top N <input type="number" id="aForeignTopN" value="10" min="3" max="30" /></label>
+        <label>特殊概念·日期彩头窗口(±天) <input type="number" id="aSpecWindow" value="3" min="0" max="15" /></label>
+        <label>特殊概念·生肖提前天数 <input type="number" id="aSpecZodiacLead" value="150" min="0" max="400" /></label>
+        <label>特殊概念·最少命中(只) <input type="number" id="aSpecMinHits" value="5" min="1" max="50" /></label>
+        <label>特殊概念·明细只数 <input type="number" id="aSpecTopN" value="15" min="1" max="50" /></label>
+        <label>特殊概念·超额阈值(百分点) <input type="number" id="aSpecExcess" value="1.5" min="0" max="10" step="0.5" /></label>
+        <label>特殊概念·涨停密度倍数 <input type="number" id="aSpecLuRatio" value="2" min="1" max="10" step="0.5" /></label>
+        <label>特殊概念·密度档宽度容差(pp) <input type="number" id="aSpecLuFloor" value="-5" min="-20" max="5" step="1" /></label>
+        <label>特殊概念·大涨阈值(%) <input type="number" id="aSpecSurge" value="5" min="1" max="20" step="0.5" /></label>
+        <label>特殊概念·观察行数 <input type="number" id="aSpecObserve" value="3" min="0" max="10" /></label>
+      </div>
+    </details>
+    <div class="actions">
+      <button class="btn btn-primary" id="btnRunAlert">▶ 生成预警</button>
+      <button class="btn btn-ghost" id="btnAlertReport" title="把当前结果导出为独立深色网页报告">📄 导出网页报告</button>
+      <button class="btn btn-ghost" id="btnAlertCsv" title="下载核心信号 CSV">⬇ 下载 CSV</button>
+      <span class="hint">全模块联网扫描约 1-3 分钟；只勾「日历预警」秒出。</span>
+    </div>
+    <div class="result-meme" id="alertMeme" hidden>
+      <img src="" alt="meme" />
+      <div class="result-meme-text">
+        <div class="meme-big"></div>
+        <div class="meme-sub"></div>
+      </div>
+    </div>
+    <div class="hint" id="alertNotes" style="margin-top:8px"></div>
+    <div class="sim-blocks" style="margin-top:10px">
+      <div class="sim-block" style="grid-column: 1 / -1"><h3>🎯 核心信号 · 现在该做什么
+        <span class="sec-badge" style="margin-left:8px">动作导向：埋伏 / 逃离 / 趋势 / 概念，点代码看 K 线</span></h3>
+        <table class="result-table small" id="alertSignalTable"><thead></thead><tbody></tbody></table></div>
+
+      <div class="sim-block"><h3 class="sec-toggle" data-sec="calendar" title="点击选入/踢出该模块（同步上方勾选）">📅 日历预警 · 什么时候到</h3>
+        <div class="hint" id="alertMonthThemes" style="margin-bottom:6px"></div>
+        <div class="sec-purpose">回答：未来 N 天有哪些可预期的事件？按距今远近排序。</div>
+        <table class="result-table small" id="alertCalendarTable"><thead></thead><tbody></tbody></table></div>
+      <div class="sim-block"><h3 class="sec-toggle" data-sec="calendar" title="点击选入/踢出该模块（同步上方勾选）">🪟 规律埋伏窗口 · 提前多久布局</h3>
+        <div class="sec-purpose">回答：哪些主题已进入「提前埋伏」窗口？事件当天即出窗（反马后炮）。</div>
+        <table class="result-table small" id="alertWindowTable"><thead></thead><tbody></tbody></table></div>
+
+      <div class="sim-block"><h3 class="sec-toggle" data-sec="stealth" title="点击选入/踢出该模块（同步上方勾选）">🕵️ 异动侦测 · 钱比价先动</h3>
+        <div class="sec-purpose">回答：哪些板块「资金先动、热度未起」？分 <b>埋伏嫌疑</b>（涨+钱进+换手低）与 <b>出货嫌疑</b>（高位放量跑钱）。</div>
+        <table class="result-table small" id="alertStealthTable"><thead></thead><tbody></tbody></table></div>
+
+      <div class="sim-block"><h3 class="sec-toggle" data-sec="cold" title="点击选入/踢出该模块（同步上方勾选）">🧊 冷门板块 · 没人看的地方</h3>
+        <div class="sec-purpose">回答：钱最不关注哪些板块？冷度 = 成交额占比 + 换手 + 涨幅 三维分位加权。</div>
+        <table class="result-table small" id="alertColdTable"><thead></thead><tbody></tbody></table></div>
+
+      <div class="sim-block"><h3 class="sec-toggle" data-sec="crowding" title="点击选入/踢出该模块（同步上方勾选）">🔥 拥挤度监控 · 什么时候该走</h3>
+        <div class="sec-purpose">回答：哪些板块已过热该撤？换手 / 量能 / 20日涨幅 / 资金流出 四项独立计数，达阈值才报（<b>与「异动侦测」方向相反</b>）。</div>
+        <table class="result-table small" id="alertCrowdingTable"><thead></thead><tbody></tbody></table></div>
+
+      <div class="sim-block"><h3 class="sec-toggle" data-sec="chains" title="点击选入/踢出该模块（同步上方勾选）">⛓️ 产业链传导 · 上游涨了买中游</h3>
+        <div class="sec-purpose">回答：上游涨价后哪些中游还没跟上？标出「时滞机会」，<b>只作观察链</b>、不等同因果。</div>
+        <table class="result-table small" id="alertChainTable"><thead></thead><tbody></tbody></table></div>
+
+      <div class="sim-block" id="macroOuterBlock" style="grid-column: 1 / -1"><h3 class="sec-toggle" data-sec="macro" title="点击选入/踢出该模块（同步上方勾选）">🧭 宏观雷达 · 外部环境往哪走</h3>
+        <div class="sec-purpose">回答：外部环境在往哪走？只做「有回波才显示」的主题归类 + 方向信号，<b>不是利率预测</b>。</div>
+        <div class="hint" id="macroNarrative" style="margin-bottom:8px"></div>
+        <div class="macro-grid" id="macroCards"></div></div>
+
+      <div class="sim-block" id="natOuterBlock"><h3 class="sec-toggle" data-sec="national" title="点击选入/踢出该模块（同步上方勾选）">🏛️ 国家队资金 · 谁在长期持有</h3>
+        <div class="sec-purpose">回答：国家队（ETF/汇金/社保/证金）长期持有哪些票？口径为<b>最新报告期前十大股东</b>，季报级、不反映当日买卖。</div>
+        <div class="hint" id="natReportDate" style="margin-bottom:6px"></div>
+        <details class="nat-fold"><summary>📊 国家队 ETF 持仓（宽基）<span class="nat-cnt" id="natCntEtf"></span></summary>
+          <div class="nat-scroll"><table class="result-table small" id="alertNatEtfTable"><thead></thead><tbody></tbody></table></div></details>
+        <details class="nat-fold"><summary>💰 中央汇金<span class="nat-cnt" id="natCntHjj"></span></summary>
+          <div class="nat-scroll"><table class="result-table small" id="alertNatHjjTable"><thead></thead><tbody></tbody></table></div></details>
+        <details class="nat-fold"><summary>🧧 社保基金<span class="nat-cnt" id="natCntSsf"></span></summary>
+          <div class="nat-scroll"><table class="result-table small" id="alertNatSsfTable"><thead></thead><tbody></tbody></table></div></details>
+        <details class="nat-fold"><summary>🛡️ 中国证金<span class="nat-cnt" id="natCntZjj"></span></summary>
+          <div class="nat-scroll"><table class="result-table small" id="alertNatZjjTable"><thead></thead><tbody></tbody></table></div></details></div>
+      <div class="sim-block"><h3 class="sec-toggle" data-sec="foreign" title="点击选入/踢出该模块（同步上方勾选）">🌍 外资重仓 · 北向在买什么</h3>
+        <div class="sec-purpose">回答：北向持股市值最高的是哪些票？取 Top N。</div>
+        <table class="result-table small" id="alertForeignTable"><thead></thead><tbody></tbody></table></div>
+
+      <div class="sim-block" style="grid-column: 1 / -1"><h3 class="sec-toggle" data-sec="special" title="点击选入/踢出该模块（同步上方勾选）">🎋 特殊概念 · 名字玄学（情绪题材）</h3>
+        <div class="sec-purpose">回答：今天有没有「名字玄学」在动？三档：<b>🔴触发</b> / <b>🟡异动</b>（少数个股冲板）/ <b>⚪观察</b>。<b>纯情绪题材，不是建议。</b></div>
+        <div class="hint" id="specialHint" style="margin-bottom:6px"></div>
+        <table class="result-table small" id="alertSpecialTable"><thead></thead><tbody></tbody></table></div>
+      <div class="sim-block" style="grid-column: 1 / -1" id="specStockBlock"><h3 class="sec-toggle" data-sec="special" title="点击选入/踢出该模块（同步上方勾选）">📈 特殊概念 · 真在动的票
+        <span class="sec-badge" style="margin-left:8px">只列大涨或量比≥1.5 的，僵尸票不占版面</span></h3>
+        <table class="result-table small" id="alertSpecialStockTable"><thead></thead><tbody></tbody></table></div>
+    </div>
+  </section>
+
+<section class="panel" id="tab-cycle">
+    <div class="panel-head">
+      <h2>大周期通道</h2>
+      <p>A股平均股价（830000）月K线 + 上升通道上下轨 + 周期高低位与长期趋势判定 + 建议。数据源自动级联降级：同花顺 → 腾讯月K。</p>
+    </div>
+    <div class="controls">
+      <label>数据源
+        <select id="cycleSource">
+          <option value="399317" selected>国证A指 399317（全市场·2003起）</option>
+          <option value="000300">沪深300 000300（2005起）</option>
+          <option value="ths830000">平均股价 830000（同花顺·接口已失效，自动降级）</option>
+          <option value="000985">中证全指 000985（2012起）</option>
+          <option value="000001">上证指数 000001（2000起）</option>
+        </select>
+      </label>
+      <label hidden>预测年数
+        <select id="cForecastYears">
+          <option value="1">1 年</option><option value="2">2 年</option>
+          <option value="3" selected>3 年</option><option value="5">5 年</option>
+          <option value="7">7 年</option><option value="10">10 年</option>
+          <option value="14">14 年</option>
+        </select>
+      </label>
+    </div>
+    <details class="adv-params">
+      <summary>⚙ 通道参数（可调，默认即稳健设计值）</summary>
+      <div class="adv-grid">
+        <label>通道窗口(月) <input type="number" id="cChanWin" value="48" min="24" max="240" /></label>
+        <label>趋势窗口(月) <input type="number" id="cTrendWin" value="120" min="36" max="300" /></label>
+        <label>上轨残差分位 <input type="number" id="cUpperQ" value="0.95" min="0.8" max="1" step="0.01" /></label>
+        <label>下轨残差分位 <input type="number" id="cLowerQ" value="0.05" min="0" max="0.2" step="0.01" /></label>
+        <label>高位阈值(位置%) <input type="number" id="cHighPos" value="80" min="50" max="99" step="1" /></label>
+        <label>低位阈值(位置%) <input type="number" id="cLowPos" value="20" min="1" max="50" step="1" /></label>
+        <label style="grid-column:1/-1; flex-direction:row; align-items:center; gap:8px">🗓 月份计算机（年 → 月，四舍五入）
+          <input type="number" id="cYearInput" min="0" step="0.1" placeholder="如 1.5" style="max-width:110px" />
+          <button type="button" class="btn btn-ghost" id="btnYearToMonth" style="padding:5px 14px">转化为月数</button>
+          <span id="cYearOut" style="font-weight:700; color:var(--accent-deep)"></span>
+        </label>
+      </div>
+    </details>
+    <div class="actions">
+      <button class="btn btn-primary" id="btnRunCycle">▶ 分析大周期</button>
+      <button class="btn btn-ghost" id="btnCycleCsv" title="下载月K+通道线 CSV">⬇ 下载 CSV</button>
+      <span class="hint">同花顺 830000 探测失败已缓存（1h 内秒降级）；通道 = 回归中轨 + 残差分位上下轨。</span>
+    </div>
+    <div class="result-meme" id="cycleMeme" hidden>
+      <img src="" alt="meme" />
+      <div class="result-meme-text">
+        <div class="meme-big"></div>
+        <div class="meme-sub"></div>
+      </div>
+    </div>
+    <div class="hint" id="cycleNotes" style="margin-top:8px"></div>
+    <div class="sim-blocks" id="cycleVerdicts" style="margin-top:10px" hidden>
+      <div class="sim-block"><h3>🧭 大周期趋势（多因子合成）</h3><div class="verdict-body" id="cycleTrend"></div></div>
+      <div class="sim-block" style="grid-column: 1 / -1"><h3>🔬 多因子趋势评估（六法加权）</h3><div class="verdict-body" id="cycleFactors"></div></div>
+      <div class="sim-block"><h3>📍 当前周期位置</h3><div class="verdict-body" id="cyclePos"></div></div>
+      <div class="sim-block"><h3>💡 建议</h3><div class="verdict-body" id="cycleAdvice"></div></div>
+      <div class="sim-block" hidden><h3>🔮 走势预测（虚线为外推）</h3><div class="verdict-body" id="cycleForecast"></div></div>
+    </div>
+    <div class="chart-wrap" style="margin-top:10px">
+      <canvas id="cycleChart" width="1100" height="440" hidden></canvas>
+    </div>
+  </section>
+
+<section class="panel" id="tab-futures">
+    <div class="panel-head">
+      <h2>期货视察</h2>
+      <p>只取各品种<b>主连（主力合约）</b>日K线，在可调窗口内用 8 项因子研判动能与趋势强度，逐品种打分 <b>±100</b>，分列最强看涨 / 看跌。
+         数据源：新浪主连日K + 上海有色网 &amp; 东财期货新闻。</p>
+    </div>
+    <div class="controls">
+      <label>时间范围
+        <select id="futWeeks">
+          <option value="1">近 1 周</option>
+          <option value="2">近 2 周</option>
+          <option value="4">近 4 周（1 个月）</option>
+          <option value="8" selected>近 8 周（默认）</option>
+          <option value="13">近 13 周（1 季度）</option>
+          <option value="26">近 26 周（半年）</option>
+          <option value="52">近 52 周（1 年）</option>
+        </select>
+      </label>
+      <label>呈现数量 <input type="number" id="futTopN" value="5" min="1" max="15" step="1" /></label>
+      <label>新闻条数 <input type="number" id="futNewsN" value="10" min="0" max="30" step="1" /></label>
+      <label>板块
+        <select id="futSector"><option value="">全部板块</option></select>
+      </label>
+    </div>
+    <details class="adv-params">
+      <summary>⚙ 视察参数（因子权重与阈值，默认即稳健设计值）</summary>
+      <div class="adv-grid">
+        <label>① 动量权重 <input type="number" id="fWMom" value="0.20" min="0" max="1" step="0.01" /></label>
+        <label>② 趋势强度权重 <input type="number" id="fWEr" value="0.16" min="0" max="1" step="0.01" /></label>
+        <label>③ ADX 权重 <input type="number" id="fWAdx" value="0.14" min="0" max="1" step="0.01" /></label>
+        <label>④ 均线权重 <input type="number" id="fWMa" value="0.13" min="0" max="1" step="0.01" /></label>
+        <label>⑤ MACD 权重 <input type="number" id="fWMacd" value="0.11" min="0" max="1" step="0.01" /></label>
+        <label>⑥ RSI 权重 <input type="number" id="fWRsi" value="0.09" min="0" max="1" step="0.01" /></label>
+        <label>⑦ 持仓量权重 <input type="number" id="fWOi" value="0.08" min="0" max="1" step="0.01" /></label>
+        <label>⑧ 新闻情绪权重 <input type="number" id="fWNews" value="0.09" min="0" max="1" step="0.01" /></label>
+        <label>动量归一(±幅度) <input type="number" id="fWinScale" value="0.20" min="0.02" max="1" step="0.01" /></label>
+        <label>ADX 归一尺度 <input type="number" id="fAdxScale" value="30" min="5" max="80" step="1" /></label>
+        <label>RSI 归一尺度 <input type="number" id="fRsiScale" value="22" min="5" max="50" step="1" /></label>
+        <label>最小日均成交(手) <input type="number" id="fMinVol" value="500" min="0" max="100000" step="100" /></label>
+      </div>
+    </details>
+    <div class="actions">
+      <button class="btn btn-primary" id="btnRunFutures">▶ 开始视察</button>
+      <button class="btn btn-ghost" id="btnFuturesCsv" title="下载全部品种评分 CSV">⬇ 下载 CSV</button>
+      <button class="btn btn-ghost" id="btnFuturesRefreshSym" title="后台刷新权威主连清单（约 11 秒）">🔄 刷新主连清单</button>
+      <span class="hint">主连为「主力合约拼接」，换月跳空已用 MAD 缩尾抑制；评分 ±100：≥50 强势上行 · 20~50 温和上行 · ±20 内震荡 · ≤-50 强势下行。</span>
+    </div>
+    <div class="result-meme" id="futMeme" hidden>
+      <img src="" alt="meme" />
+      <div class="result-meme-text">
+        <div class="meme-big"></div>
+        <div class="meme-sub"></div>
+      </div>
+    </div>
+    <div class="hint" id="futNotes" style="margin-top:8px"></div>
+    <div class="fut-blocks" id="futBlocks" hidden>
+      <div class="fut-col">
+        <h3 class="fut-h-up">🔥 最强看涨 Top<span class="fut-n" id="futTopNLabel">5</span></h3>
+        <div id="futTopList"></div>
+      </div>
+      <div class="fut-col">
+        <h3 class="fut-h-down">❄️ 最强看跌 Bottom<span class="fut-n" id="futBotNLabel">5</span></h3>
+        <div id="futBottomList"></div>
+      </div>
+    </div>
+    <div class="sim-block" id="futSectorBlock" hidden>
+      <h3>📊 板块强弱汇总</h3>
+      <div class="verdict-body" id="futSectors"></div>
+    </div>
+    <div class="sim-block" id="futNewsBlock" hidden>
+      <h3>📰 期货市场新闻（少量）</h3>
+      <div class="verdict-body" id="futNewsList"></div>
+    </div>
+    <details id="futAllWrap" hidden style="margin-top:10px">
+      <summary>📋 全部品种评分（按分数降序）</summary>
+      <div class="table-scroll">
+        <table class="result-table small" id="futAllTable"><thead></thead><tbody></tbody></table>
+      </div>
+    </details>
+  </section>
+
+<section class="panel" id="tab-idxhub">
+    <div class="panel-head">
+      <h2>🌐 指数指标</h2>
+      <p>把 <b>VIX 恐慌指数 · 富时中国A50 期货 · 布伦特原油 · 恒生指数</b> 与
+        <b>境内宽基现货</b>、<b>股指期货（IF/IH/IC/IM）基差</b> 放在同一张桌子上：
+        先看外部风险锚，再看离岸与在岸的分歧，最后用期现结构确认「谁在定价」。
+        点 <b>⚡ 一键分析</b> 只输出<b>当前已触发</b>的联动信号，每条都附
+        <b>历史同类时点的胜率 / 均值</b> 与 <b>短 / 中 / 长期</b> 标定——
+        没触发的不会出现，不占版面。</p>
+      <div class="src-note">数据源：CBOE 官方 VIX CSV（美东收盘，A 股开盘前可用，分析时滞后一根）·
+        新浪外盘期货（布伦特 / A50，连续合约无换月跳空 + 1 分钟分时）· 新浪内盘期货主连（IF/IH/IC/IM）·
+        中金所日行情 CSV（IO/HO/MO 期权，日频）· 东财期权行情（沪市 300ETF 期权）· 公开快讯（政策面）。
+        基差 = 期货 − 现货；主连换月当日的跳空会被检测并剔除，不参与信号；
+        年化基差按<b>各品种主力合约的实际剩余到期天数</b>计算，剩余 &lt;3 日不展示。
+        期权与政策面是<b>独立异步接口</b>，加载慢或失败都不影响本页其它内容。</div>
+    </div>
+
+    <div class="ix-toolbar">
+      <button class="ix-btn ix-btn-main" id="ixAnalyze">⚡ 一键分析</button>
+      <button class="ix-btn" id="ixRefresh">↻ 刷新数据</button>
+      <button class="ix-btn ix-btn-ghost" id="ixMetaBtn">ⓘ 口径与局限</button>
+      <span class="ix-ts" id="ixStamp">—</span>
+    </div>
+    <div class="ix-prog" id="ixProg" hidden>
+      <div class="ix-prog-bar"><i id="ixProgFill"></i></div>
+      <span class="ix-prog-txt" id="ixProgTxt">准备中…</span>
+    </div>
+    <div class="ix-meta-box" id="ixMetaBox" hidden></div>
+
+    <div class="ix-hero" id="ixHero"></div>
+    <div class="ix-aux" id="ixAux"></div>
+    <div class="ix-glance" id="ixGlance" hidden></div>
+
+    <div class="ix-banner" id="ixBanner" hidden></div>
+    <div class="ix-temp" id="ixTemp"></div>
+    <div class="ix-theme" id="ixTheme" hidden></div>
+
+    <div class="ix-chart-card">
+      <div class="ix-chart-h">
+        <b id="ixChartName">K 线</b>
+        <select id="ixChartDays" class="ix-sel" title="显示多少根日K">
+          <option value="120">120 日</option>
+          <option value="180" selected>180 日</option>
+          <option value="360">360 日</option>
+          <option value="720">720 日</option>
+        </select>
+        <div class="ix-chart-tabs" id="ixChartTabs"></div>
+      </div>
+      <div class="ix-canvas-wrap" id="ixChartWrap"><canvas id="ixCanvas"></canvas></div>
+      <div class="ix-chart-legend">
+        <span><i style="background:var(--ix-ma5)"></i>MA5</span>
+        <span><i style="background:var(--ix-ma20)"></i>MA20</span>
+        <span><i style="background:var(--ix-ma60)"></i>MA60</span>
+        <span style="margin-left:auto">
+          <b class="ix-up">红</b>=高于昨收 · <b class="ix-down">绿</b>=低于昨收 ·
+          <b class="ix-flat">灰</b>=持平 · 影线与实体均按昨收分段着色
+        </span>
+      </div>
+    </div>
+
+    <div id="ixAnalysisCard">
+      <div class="ix-sec-title">🔍 联动分析（只显示已触发的）</div>
+      <div class="ix-analysis" id="ixSignals"></div>
+    </div>
+
+    <div class="ix-grid2">
+      <div class="ix-panel">
+        <div class="ix-panel-h">境内现货指数<span class="ix-hint">点击行 → 看该指数 K 线</span></div>
+        <div id="ixOnshore"></div>
+      </div>
+      <div class="ix-panel">
+        <div class="ix-panel-h">股指期货与基差<span class="ix-hint">基差 = 期货 − 现货（负=贴水）</span></div>
+        <div id="ixFutures"></div>
+      </div>
+    </div>
+
+    <div class="ix-panel ix-block" id="ixFxCard">
+      <div class="ix-panel-h">汇率与中美利差
+        <span class="ix-hint">USDCNY 数值涨 = 人民币贬值 · 独立读数，未纳入温度权重</span>
+      </div>
+      <div id="ixFx"><div class="ix-empty">汇率与利差加载中（首次约 6 秒）…</div></div>
+    </div>
+
+    <div class="ix-panel ix-block" id="ixMinCard">
+      <div class="ix-panel-h">分时与隔夜漂移
+        <span class="ix-hint">A50 / 布伦特在 A 股收盘后还在动，日线要等次日才有新的一根</span>
+      </div>
+      <div id="ixMin"><div class="ix-empty">分时数据加载中…</div></div>
+    </div>
+
+    <div class="ix-panel ix-block" id="ixOptCard">
+      <div class="ix-panel-h">期权与隐含波动率曲面
+        <span class="ix-hint">IO / HO / MO / 300ETF · Black-76 反解 · 用官方 Delta 交叉验证</span>
+      </div>
+      <div id="ixOpt"><div class="ix-empty">期权链加载中（中金所首次约 10-20 秒，之后走本地缓存）…</div></div>
+    </div>
+
+    <div class="ix-panel ix-block" id="ixPolicyCard">
+      <div class="ix-panel-h">政策面（文本事件流）
+        <span class="ix-hint">新闻标题级检索 · 不是政策原文分析 · 独立异步加载</span>
+      </div>
+      <div id="ixPolicy"><div class="ix-empty">政策事件扫描中…</div></div>
+    </div>
+
+    <div class="ix-panel ix-block" id="ixCalibCard">
+      <div class="ix-panel-h">风险温度权重标定
+        <span class="ix-hint">把「拍出来的权重」拿去历史里对一遍 —— 结论可能不体面</span>
+      </div>
+      <div id="ixCalib"><div class="ix-empty">标定计算中（首次约 5-10 秒）…</div></div>
+    </div>
+  </section>
+
+<section class="panel" id="tab-kline">
+    <div class="panel-head">
+      <h2>📈 行情查看</h2>
+      <p>个股与指数 K 线（MA5/10/20/60 + 成交量，涨红跌绿）。<b>滚轮缩放 · 拖拽平移 · 双击复位 · 悬停查看当日明细</b>；
+        点其它结果表里的<b>代码</b>可一键跳到这里。</p>
+    </div>
+    <div class="controls">
+      <label>代码 / 指数
+        <input type="text" id="klineCode" placeholder="600519 或 sh000300" autocomplete="off" />
+      </label>
+      <label>K 线天数
+        <select id="klineDays">
+          <option value="30">30 日</option>
+          <option value="60">60 日</option>
+          <option value="120" selected>120 日</option>
+          <option value="250">250 日</option>
+        </select>
+      </label>
+      <label class="inline">同花顺个股页：
+        <a id="klineLink" href="#" target="_blank" rel="noopener">打开 ↗</a>
+      </label>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" id="btnLoadKline">▶ 加载 K 线</button>
+      <button class="btn btn-ghost" id="btnKlineImg" title="把当前图表导出为高清图片（新窗口打开）">📷 导出图片</button>
+      <span class="hint">悬停看明细 · 滚轮缩放 · 拖拽平移 · 双击复位</span>
+    </div>
+    <div class="result-meme" id="klineMeme" hidden>
+      <img src="" alt="meme" />
+      <div class="result-meme-text">
+        <div class="meme-big"></div>
+        <div class="meme-sub"></div>
+      </div>
+    </div>
+
+    <!-- 空态：示例一键开始 -->
+    <div class="kline-empty" id="klineEmpty">
+      <img class="ke-meme" src="/static/memes/表情套组_默认_你请先选！.png" alt="choose" />
+      <p>输入股票代码或指数代码开始 —— 指数请加 <code>sh</code> / <code>sz</code> 前缀（如 <code>sh000300</code>）</p>
+      <div class="ke-chips" id="klineChips">
+        <button type="button" data-code="600519">600519 贵州茅台</button>
+        <button type="button" data-code="000001">000001 平安银行</button>
+        <button type="button" data-code="300750">300750 宁德时代</button>
+        <button type="button" data-code="sh000300">sh000300 沪深300 · 指数</button>
+      </div>
+    </div>
+
+    <!-- 信息条（加载后显示） -->
+    <div class="kboard" id="kBoard" hidden>
+      <div class="kb-top">
+        <span class="kb-code" id="kbCode">—</span>
+        <span class="kb-name" id="kbName"></span>
+        <span class="kb-tag" id="kbTag" hidden>指数</span>
+        <span class="kb-price" id="kbPrice">—</span>
+        <span class="kb-chg" id="kbChg"></span>
+        <span class="kb-ma" id="kbMa" title="点击可开关对应均线 / 布林线">
+          <button type="button" class="kb-ma-btn on" data-ma="5">MA5</button>
+          <button type="button" class="kb-ma-btn on" data-ma="10">MA10</button>
+          <button type="button" class="kb-ma-btn on" data-ma="20">MA20</button>
+          <button type="button" class="kb-ma-btn on" data-ma="60">MA60</button>
+          <button type="button" class="kb-boll-btn off" data-boll="1" title="布林线 BOLL(20, 2σ)：中轨=MA20，上下轨=中轨±2倍标准差。默认关闭">BOLL</button>
+        </span>
+      </div>
+      <div class="kb-stats" id="kbStats"></div>
+    </div>
+
+    <!-- 图表舞台 -->
+    <div class="chart-wrap kline-stage" id="klineStage" hidden>
+      <canvas id="klineChart" width="1100" height="560"></canvas>
+      <div class="ktip" id="klineTip" hidden></div>
+    </div>
+  </section>
+
+<section class="panel" id="tab-ta">
+  <div class="panel-head">
+    <h2>📐 技术分析</h2>
+    <p>从 <b>趋势 / 动量 / 位置 / 量能 / 信号 / 风险</b> 六个维度给单只股票打一个
+      <b>均衡分（满分 100）</b>，再用 <b>反抽分</b> 单独衡量「弱趋势下的强劲反抽」，
+      最后用两种口径回测「当前这套技术形态」：
+      ① 这只股票自己的历史上，出现相似形态之后 5 个交易日怎么走；
+      ② 最近一个月里，全市场出现<b>至少 2 个相同技术信号</b>的其他股票，信号后 5 个交易日怎么走。
+    </p>
+    <div class="src-note">
+      数据源：<b>data/hist.db</b> 长历史（前复权，最早 1990 年）+ <b>data/unified_data.db</b>
+      近端日线，两库按重叠期比值整体缩放对齐复权基准。横截面用主库最近 180 根 K 线。
+      收益口径：信号日<b>次日开盘买入 → 第 5 个交易日收盘卖出</b>，纯价格、不含手续费与分红。
+    </div>
+  </div>
+
+  <div class="controls ta-controls">
+    <label class="ta-code-wrap">股票代码
+      <input type="text" id="taCode" placeholder="如 600519" maxlength="6"
+             spellcheck="false" autocomplete="off" />
+    </label>
+    <label>市场背景
+      <select id="taRegime" title="决定用哪张标定表解释分数。只影响「分数意味着什么」，不改变分数本身">
+        <option value="auto" selected>自动识别</option>
+        <option value="bull">牛市</option>
+        <option value="bear">熊市</option>
+        <option value="range">震荡市</option>
+      </select>
+    </label>
+    <label>最少共同信号
+      <select id="taMinSig">
+        <option value="2" selected>2 个（按需求默认）</option>
+        <option value="3">3 个</option>
+        <option value="4">4 个</option>
+        <option value="5">5 个（很严）</option>
+      </select>
+    </label>
+    <label>回测持有期
+      <select id="taHorizon">
+        <option value="5" selected>5 个交易日</option>
+        <option value="3">3 个交易日</option>
+        <option value="10">10 个交易日</option>
+        <option value="20">20 个交易日</option>
+      </select>
+    </label>
+    <label>全市场观察窗
+      <select id="taCrossWin">
+        <option value="21" selected>最近 1 个月（21 日）</option>
+        <option value="10">最近 2 周（10 日）</option>
+        <option value="5">最近 1 周（5 日）</option>
+        <option value="42">最近 2 个月（42 日）</option>
+      </select>
+    </label>
+    <label class="ta-chk"><input type="checkbox" id="taDoCross" checked /> 全市场相似形态回测</label>
+    <label class="ta-chk"><input type="checkbox" id="taDoScore" checked /> 评分有效性检验</label>
+    <button class="btn btn-primary" id="btnTaRun">▶ 开始分析</button>
+    <button class="btn btn-ghost btn-sm" id="btnTaExport" title="导出完整明细为 CSV">⬇ 导出 CSV</button>
+  </div>
+
+  <!-- 范围内评分排行（Top N，同分并列） -->
+  <div class="controls ta-controls ta-rank-bar">
+    <label>评分排行
+      <select id="taRankMetric">
+        <option value="auto" selected>自动（按市场状态）</option>
+        <option value="balance">均衡分榜（技术面整体健康度）</option>
+        <option value="rebound">反抽分榜（超跌反抽）</option>
+      </select>
+    </label>
+    <label>取前
+      <select id="taRankTop">
+        <option value="10" selected>10 名</option>
+        <option value="20">20 名</option>
+        <option value="30">30 名</option>
+        <option value="50">50 名</option>
+      </select>
+    </label>
+    <button class="btn btn-ghost" id="btnTaRank">🏆 生成评分排行</button>
+    <span class="hint" id="taRankHint">范围取顶栏（全部 / 沪 / 深 / 北）；全市场约 10-13 秒，同范围 5 分钟内走缓存</span>
+  </div>
+
+  <div class="ta-rank-box" id="taRankBox" hidden></div>
+
+  <div class="ta-msg" id="taMsg"></div>
+
+  <!-- ★诚实披露：分数是什么、不是什么 -->
+  <details class="bf-disclose" id="taDisclose">
+    <summary>⚠ 先看这段：这个分数到底在说什么（以及不说什么）</summary>
+    <div class="bfd-body">
+      <p><b>0. 为什么要两把尺子？算术平均会漏掉「弱趋势 + 强劲反抽」。</b>
+        6 维加权是<b>算术累加</b>——趋势一弱，那 25 分就直接扣掉，靠别的维度补不回来。
+        但暴跌之后的第一次放量反抽，趋势、动量、位置<b>同时</b>是残的（刚跌完，指标必然难看），
+        唯一亮起来的是量能。实测：688585 在 2025-04-09 反抽 +6.5%、量能维度已打满 10/10，
+        均衡分却只有 36.0（趋势 9.5 / 动量 4.8 / 位置 6.7），而这个时点之后 4 个月它涨了 14 倍。
+        所以这里并列第二把尺子「反抽分」，<b>不与均衡分相加</b>，避免把两种性质的机会混成一个数。</p>
+      <p><b>1. 均衡分是「技术形态健康度」，不是「涨的概率」。</b>
+        80 分只代表「趋势、动量、量能等多项技术条件同向偏多」。全市场 139 万个时点标定：
+        均衡分与未来 20 日收益的秩相关是 <b>−0.038（轻微反向）</b>——0-35 档 20 日均值 +2.29%，
+        反而高于 80-100 档的 +1.57%。原因是「已经很强势」本身含追高风险。
+        所以下方第 ③ 块「评分有效性检验」会单独对本股做分档验证，没有区分度就直说。</p>
+      <p><b>2. 反抽分有实证支撑，但也有失效场景。</b>
+        在「均衡分 &lt; 50」的子样本里：反抽分 ≥50 的一组 20 日胜率 72.3%、均值 +10.40%；
+        30-50 组 56.2% / +3.04%；&lt;30 组只有 49.8% / +1.31%。35 个年份里有 <b>29 年</b>成立。
+        但 2009 / 2014 这类大牛市里反抽组反而跑输——牛市里强者更强，反抽逻辑不占优。</p>
+      <p><b>3. 「至少 2 个共同信号」是宽口径，容易退化成「这只股票的常态」。</b>
+        实测：当参照股命中 7 个信号时，「≥2 个重合」会覆盖约 40% 的历史交易日（茅台 741/1800）。
+        所以个股回测同时给「宽松口径」和「高相似口径（重合 ≥60%）」两栏。</p>
+      <p><b>4. 横截面一定要看「超额」，不要看绝对收益。</b>
+        2026-09 下旬至 10 月中旬全市场急跌，同期随便一只股票 5 日收益都是 −2%~−5%；
+        只看绝对收益会把「大盘跌」误判成「信号无效」。基线是<b>按每个信号日逐日对齐的全市场平均</b>。</p>
+      <p><b>5. 回测是事件研究，不是策略回测。</b>
+        不含手续费、滑点、印花税，也不模拟「一字涨停买不进 / 跌停卖不出」。
+        样本 &lt;10 时，胜率和均值都不稳定，页面会标红并给出置信区间。</p>
+      <p class="bfd-sub">已知局限：个股回测的对照组是「该股没有相似信号的其他交易日」，
+        它剔除了个股自身的长期漂移，但没有剔除市场整体的时间波动（30 年长历史无法逐日对齐全市场基准）。</p>
+    </div>
+  </details>
+
+  <div id="taResult" hidden></div>
+</section>
+
+<section class="panel" id="tab-monitor">
+    <div class="panel-head">
+      <h2>🎯 盯盘</h2>
+      <p>对<b>选定的某只或某一组股票</b>做一次盘面透视：分时节奏 · 买卖席位与近几日变动 · 资金占比
+        （机构/游资/散户/国家队/北向）· ETF 被动持仓 · 技术特征 · 到各关键节点的距离 · 触发的信号。
+        <b>不做加权评分</b>——各维度分开展示，理由见下方「口径说明」。</p>
+      <div class="src-note">
+        数据源：腾讯实时快照 / 东财 1 分钟分时 / 东财历史资金流五档 / 东财龙虎榜榜单与席位明细 /
+        东财基金季报持仓（按个股反查）/ 本地日线（近 300 交易日）。
+      </div>
+    </div>
+
+    <!-- 股票输入 + 盯盘组 -->
+    <div class="controls mt-controls">
+      <label class="mt-codes-wrap">股票代码
+        <textarea id="mtCodes" rows="2" spellcheck="false"
+          placeholder="600519, 300750, 000001（逗号/空格/换行分隔，最多 30 只）"></textarea>
+      </label>
+      <label>盯盘组
+        <select id="mtGroup"><option value="">— 未保存的组 —</option></select>
+      </label>
+      <button class="btn btn-ghost btn-sm" id="btnMtLoadGroup" title="把选中组的代码填进输入框">↧ 载入</button>
+      <button class="btn btn-ghost btn-sm" id="btnMtSaveGroup" title="把当前代码存成一个组（同名覆盖）">💾 存为组</button>
+      <button class="btn btn-ghost btn-sm" id="btnMtDelGroup" title="删除选中的组">🗑 删除</button>
+    </div>
+
+    <!-- 运行参数 + 操作 -->
+    <div class="controls mt-controls">
+      <label>分时窗口
+        <select id="mtIntradayDays">
+          <option value="1" selected>当日</option>
+          <option value="3">近 3 日</option>
+          <option value="5">近 5 日</option>
+        </select>
+      </label>
+      <label>席位回看
+        <select id="mtSeatLookback">
+          <option value="30">近 30 天</option>
+          <option value="120" selected>近 120 天</option>
+          <option value="250">近 250 天</option>
+          <option value="400">近 400 天</option>
+        </select>
+      </label>
+      <label>节点阈值
+        <input type="number" id="mtTol" value="1.0" min="0.2" max="10" step="0.2"
+               title="现价与节点的距离小于该百分比时，标记为「贴近」" />
+      </label>
+      <label>自动刷新
+        <select id="mtAutoRefresh">
+          <option value="0" selected>关闭</option>
+          <option value="15">每 15 秒</option>
+          <option value="30">每 30 秒</option>
+          <option value="60">每 60 秒</option>
+        </select>
+      </label>
+      <button class="btn btn-primary" id="btnMtRun">▶ 开始盯盘</button>
+      <button class="btn btn-ghost btn-sm" id="btnMtExpand">⤢ 全部展开</button>
+      <button class="btn btn-ghost btn-sm" id="btnMtCsv">⬇ 导出 CSV</button>
+      <span class="hint" id="mtHint">输入代码后点「开始盯盘」</span>
+    </div>
+
+    <!-- 盘面状态 + 组概况 -->
+    <div class="mt-phase" id="mtPhase" hidden></div>
+    <div class="mt-summary" id="mtSummary"></div>
+
+    <!-- 盯盘卡片列表 -->
+    <div class="mt-list" id="mtList"></div>
+
+    <!-- 成功/失败提示（放在列表之后：先看结果再看提示，避免把卡片挤出首屏） -->
+    <div class="result-meme mt-meme" id="mtMeme" hidden>
+      <img src="" alt="meme" />
+      <div class="result-meme-text">
+        <div class="meme-big"></div>
+        <div class="meme-sub"></div>
+      </div>
+    </div>
+
+    <!-- 口径说明（默认展开：这个模块的边界必须让用户先看到） -->
+    <details class="mt-disclose" id="mtDisclose" open>
+      <summary>⚠ 口径说明与已知边界（务必先看）</summary>
+      <div class="mtd-body">
+        <ol>
+          <li><b>席位分类是关键词规则，不是官方身份披露。</b>交易所只公布营业部名称，不公布背后是公募还是游资。
+            六分类（机构专用 / 国家队 / 北向 / 散户 / 游资 / 其他营业部）由名称关键词推断，
+            其中「机构专用」是交易所席位类型、可信度最高；「知名游资名单」是市场长期流传说法，可能已换人。</li>
+          <li><b>逐笔五档无法识别身份。</b>东财的超大单/大单/中单/小单是按<b>单笔成交金额</b>分档，
+            只能说明「大钱在买还是小钱在买」，不能说明「是谁在买」。同一笔 100 万买单可能来自公募、游资或大户。</li>
+          <li><b>龙虎榜只覆盖异动日。</b>只有涨幅偏离/换手异常/振幅异常才上榜，普通交易日没有席位数据。
+            卡片会显示最近一次上榜的<b>具体日期</b>——可能是几周前，也可能是几年前。</li>
+          <li><b>ETF 持仓是基金季报口径，滞后 1~3 个月，且只披露前十大重仓。</b>小市值股票会被明显低估。</li>
+          <li><b>北向资金自 2024-08 起没有盘中逐笔披露。</b>本模块的「北向」只来自龙虎榜的「沪股通/深股通专用」席位。</li>
+          <li><b>技术面基于本地近 300 个交易日。</b>MA250 之外（3 年线、历史筹码分布）不在本模块，请看「🧭 大周期」页签。</li>
+          <li><b>不提供加权总分。</b>把 7 个维度压成一个分数需要各维度的实证收益权重，
+            本项目没有任何支持这些权重的检验（Bet on 的分数对未来收益 IC≈0 就是教训）。
+            这里只给分维度事实 + 规则化信号，不给「综合分」。</li>
+        </ol>
+        <p class="mtd-warn">本模块只做数据聚合与规则化特征提取，<b>不构成投资建议</b>。
+          所有「信号」都是对历史与当下价量关系的机械描述，不预示未来收益。</p>
+      </div>
+    </details>
+
+    <!-- 席位分类规则（懒加载） -->
+    <details class="mt-disclose" id="mtRuleBox" hidden>
+      <summary>📐 席位六分类的完整关键词规则</summary>
+      <div class="mtd-body" id="mtRuleBody"></div>
+    </details>
+  </section>
+
+<section class="panel" id="tab-bfilter">
+  <div class="panel-head">
+    <h2>🧫 数据过滤</h2>
+    <p>给任意股票代码池叠加 <b>BOLL 过滤器</b>，并用 <b>大盘状态</b>做环境闸。独立于其它页签，不改变原有任何模块的行为。</p>
+  </div>
+
+  <!-- 大盘状态条 -->
+  <div class="bf-market" id="bfMarket">
+    <div class="bfm-left">
+      <span class="bfm-label">大盘状态</span>
+      <span class="bfm-badge state-unknown" id="bfmBadge">加载中…</span>
+      <span class="bfm-desc" id="bfmDesc"></span>
+    </div>
+    <div class="bfm-right">
+      <span class="bfm-meta" id="bfmMeta"></span>
+      <button class="btn btn-ghost btn-sm" id="bfmRefresh" title="重新读取最新市场状态">↻ 刷新</button>
+    </div>
+  </div>
+
+  <!-- 历史分布条 -->
+  <div class="bf-dist" id="bfDist"></div>
+
+  <!-- ★诚实披露：过滤器是择时器不是增强器 -->
+  <details class="bf-disclose" id="bfDisclose" open>
+    <summary>⚠ 实测结论披露（务必先看）</summary>
+    <div class="bfd-body">
+      <p><b>这个过滤器是「筛子」，不是「增强器」——实测超额为负。</b></p>
+      <p class="bfd-sub">口径：长历史库近 3 年 · 每个交易日对 547 只样本判定条件 · 38.9 万个评测时点 · 命中组 vs 未命中组（同一时点同一批股票 ⇒ 剔除大盘影响，差值是真 alpha）。</p>
+      <table class="bfd-table">
+        <thead><tr><th>条件</th><th>跨度</th><th>命中胜率</th><th>未中胜率</th><th>alpha(胜率)</th><th>alpha(均值收益)</th></tr></thead>
+        <tbody>
+          <tr><td rowspan="3">⑭ 下轨低吸</td><td>T+20</td><td>53.2%</td><td>53.6%</td><td class="neg">−0.44pp</td><td class="neg">−0.81pp</td></tr>
+          <tr><td>T+60</td><td>59.3%</td><td>56.8%</td><td class="pos">+2.50pp</td><td class="neg">−0.86pp</td></tr>
+          <tr><td>T+120</td><td>66.3%</td><td>65.7%</td><td class="pos">+0.63pp</td><td class="neg">−3.50pp</td></tr>
+          <tr><td rowspan="3">⑮ 中轨突破</td><td>T+20</td><td>45.8%</td><td>53.6%</td><td class="neg">−7.77pp</td><td class="neg">−2.89pp</td></tr>
+          <tr><td>T+60</td><td>53.1%</td><td>57.1%</td><td class="neg">−4.03pp</td><td class="neg">−2.75pp</td></tr>
+          <tr><td>T+120</td><td>61.3%</td><td>65.8%</td><td class="neg">−4.53pp</td><td class="neg">−2.29pp</td></tr>
+        </tbody>
+      </table>
+      <ul>
+        <li><b>⑭ 下轨</b>：T+60 胜率有 +2.50pp 正超额，但<b>均值收益全期为负</b>（T+120 −3.50pp）→ 典型的「赢面高一点、但输的时候输更多」。</li>
+        <li><b>⑮ 突破</b>：<b>胜率与均值全期为负</b>（T+20 甚至 −7.77pp）。</li>
+        <li>大盘状态过滤（另测）：⑭/⑮ 在强牛下胜率分别 +2.1pp / +2.2pp，但<b>同期基准本身就有 50.8%</b>，超额 alpha 仍是负的 → 提升来自 beta，不是选股能力。</li>
+        <li><b>结论</b>：把它当<b>「缩小范围、降低出手次数」的筛子</b>用；<b>不要</b>理解为「信号质量变好了」。</li>
+      </ul>
+    </div>
+  </details>
+
+  <!-- 运行参数 -->
+  <div class="controls bf-controls">
+    <label>大盘闸
+      <select id="bfGate">
+        <option value="any">不限（任何市场状态都放行）</option>
+        <option value="bull">温和上行及以上（净站上 MA60）</option>
+        <option value="strong">仅强牛（净值 &gt; MA60 &gt; MA120）</option>
+      </select>
+    </label>
+    <label>股票池来源
+      <select id="bfScope"></select>
+    </label>
+    <label class="bf-codes-wrap" id="bfCodesWrap" hidden>股票代码
+      <input type="text" id="bfCodes" placeholder="如 000001,600519,300750（逗号/空格/换行分隔）" />
+    </label>
+    <label>最少K线
+      <input type="number" id="bfMinBars" value="120" min="30" step="10" />
+    </label>
+    <button class="btn btn-primary" id="btnBfRun">🧫 开始过滤</button>
+    <button class="btn btn-ghost btn-sm" id="btnBfExport" title="导出为 CSV">⬇ 导出 CSV</button>
+  </div>
+
+  <div class="bf-pool-hint" id="bfBollHint"></div>
+  <div class="bf-pool-hint" id="bfPoolHint"></div>
+
+  <!-- 过滤器多选 -->
+  <div class="bf-filters" id="bfFilters">
+    <div class="bf-sec-title">BOLL 过滤器（多选取并集）</div>
+    <div class="bf-chk-row" id="bfChkRow"></div>
+    <div class="bf-msg" id="bfMsg"></div>
+  </div>
+
+  <!-- 结果 -->
+  <div class="bf-result">
+    <div class="bf-res-head">
+      <span id="bfResCount">—</span>
+      <span class="bf-note" id="bfResNote"></span>
+    </div>
+    <div id="bfTable"></div>
+  </div>
+</section>
+
+<section class="panel" id="tab-strategy">
+    <div class="panel-head">
+      <h2>🌲 Sequoia</h2>
+      <p>海龟突破 · 均线放量 · 高旗形整理 · 涨停洗盘 · 上升跌停 · RPS 突破，可单跑或全部一起跑。</p>
+      <p class="src-note">来源于 GitHub 同名代码</p>
+    </div>
+    <div class="controls">
+      <label>选择策略
+        <select id="strategyKey"></select>
+      </label>
+      <label class="inline">范围
+        <span class="range-badge" id="strategyRangeEcho" style="margin-left:0">跟随顶栏范围</span>
+      </label>
+    </div>
+    <details class="strategy-params">
+      <summary>⚙ 高级参数（可选，留空用默认）</summary>
+      <div class="params-grid" id="strategyParamsGrid"></div>
+    </details>
+    <div class="actions">
+      <button class="btn btn-primary" id="btnRunStrategies">▶ 开始扫描</button>
+      <button class="btn btn-ghost" id="btnStrategyCsv" title="下载当前结果 CSV">⬇ 下载 CSV</button>
+    </div>
+    <div class="result-meme" id="strategyMeme" hidden>
+      <img src="" alt="meme" />
+      <div class="result-meme-text">
+        <div class="meme-big"></div>
+        <div class="meme-sub"></div>
+      </div>
+    </div>
+    <div class="results">
+      <table class="result-table" id="strategyTable">
+        <thead></thead><tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+<section class="panel" id="tab-bili">
+    <div class="panel-head">
+      <h2>🎓 仅供学习</h2>
+      <p>读取指定 <b>B站 UP主</b> 的<b>视频 / 动态 / 字幕 / 评论</b>，提取其中出现的<b>具体股票</b>并保留原文片段，按权重排序
+        （UP主 本人内容<b>高权重</b>，他人评论<b>低权重</b>）；展开可看「出现的位置与时间」。<br />
+        <span class="bili-safe">🛡 安全约束：<b>串行</b>请求 + 限速 + 单轮硬闸、不并发；<b>默认不下载音视频</b>；<b>不读会员/充电专属内容</b>、不自动登录 —— 只读取公开可见内容。</span></p>
+    </div>
+
+    <div class="controls">
+      <label>UP主 UID <input type="text" id="biliUid" placeholder="如 24738957" style="width:130px" /></label>
+      <button class="btn" id="biliAddUp">＋ 保存该 UP主</button>
+      <label>时间范围
+        <select id="biliDays">
+          <option value="7">近 7 天</option>
+          <option value="30" selected>近 30 天</option>
+          <option value="90">近 90 天</option>
+          <option value="180">近 180 天</option>
+          <option value="365">近 1 年</option>
+        </select>
+      </label>
+      <label class="inline" title="开启后：先查本地存档，已覆盖的时间段直接复用、不再联网，只增量抓取「未覆盖的尾部」；关闭则每次全量重抓">
+        <input type="checkbox" id="biliUseLocal" checked /> 优先本地存档（增量抓取）
+      </label>
+      <button class="btn primary" id="biliRun">开始抓取</button>
+      <button class="btn" id="biliSummary">🧠 一键总结</button>
+    </div>
+
+    <div class="bili-block">
+      <div class="bili-block-head">
+        <b>已保存的 UP主</b>
+        <span class="bili-hint">勾选要抓取的账号（本地保存，下次直接复用）；点名称旁的 ✎ 可给已保存的 UP主 自定义名称，留空恢复自动昵称</span>
+      </div>
+      <div class="bili-ups" id="biliUps"><span class="bili-hint">加载中…</span></div>
+    </div>
+
+    <div class="bili-block">
+      <div class="bili-block-head">
+        <b>🗃 本地存档（增量抓取的依据）</b>
+        <span class="bili-hint" id="biliArchiveHint">加载中…</span>
+        <button class="btn" id="biliArchiveClear" style="margin-left:auto">清空全部存档</button>
+      </div>
+      <div class="bili-hint">
+        已抓取过的 视频/动态/评论 提及以<b>简略文本</b>长期存本机 <code>data/bili_archive/</code>。
+        下次抓同一 UP主 时，本地已覆盖的时间段<b>直接复用、不再联网</b>，只增量抓「未覆盖的尾部」；
+        边界那天会重拉一次并用 id 去重（重复内容自动跳过）。<b>每个 UP主 各自独立</b>，按实际覆盖情况取策略。
+      </div>
+      <div class="bili-archive" id="biliArchive"><span class="bili-hint">加载中…</span></div>
+    </div>
+
+    <details class="adv-params">
+      <summary>⚙ 高级设置（限速 / 抓取深度 / 可选登录凭据）</summary>
+      <div class="bili-note-warn">
+        ⚠ 请求间隔越低、条数越多，越接近 B站 的风控阈值。<b>不建议把间隔降到 3 秒以下</b>；
+        默认值已按「不触发风控」标定（实测 4.5s 间隔可持续抓取）。
+      </div>
+      <div class="adv-grid">
+        <label>请求最小间隔(秒) <input type="number" id="biliInterval" value="4.5" min="3" max="20" step="0.5" /></label>
+        <label>单轮请求上限 <input type="number" id="biliMaxReq" value="260" min="20" max="2000" step="20" /></label>
+        <label>投稿列表页数 <input type="number" id="biliVidPages" value="2" min="1" max="10" step="1" /></label>
+        <label>最多视频数 <input type="number" id="biliMaxVideos" value="40" min="1" max="200" step="1" /></label>
+        <label>动态页数 <input type="number" id="biliDynPages" value="3" min="0" max="15" step="1" /></label>
+        <label>最多动态数 <input type="number" id="biliMaxDyns" value="60" min="0" max="300" step="1" /></label>
+        <label>每视频评论页(热门) <input type="number" id="biliCHot" value="2" min="0" max="10" step="1" /></label>
+        <label>每视频评论页(最新) <input type="number" id="biliCNew" value="1" min="0" max="10" step="1" /></label>
+        <label>楼中楼页数 <input type="number" id="biliSubPages" value="1" min="0" max="5" step="1" /></label>
+        <label>短简称语境阈值(字) <input type="number" id="biliCtxLen" value="3" min="2" max="4" step="1"
+            title="简称长度 ≤ 该值时必须与股票语境词同句出现，否则不计入（用于挡「太平洋战争」这类误命中）" /></label>
+        <label class="inline"><input type="checkbox" id="biliWithSub" checked /> 读取视频字幕</label>
+        <label class="inline"><input type="checkbox" id="biliWithDyn" checked /> 读取动态</label>
+      </div>
+      <div class="bili-localvid">
+        <div class="bili-block-head">
+          <b>🎬 本地视频文稿（离线语音转写）</b>
+          <span class="bili-hint" id="biliAsrState">检测转写引擎…</span>
+        </div>
+        <div class="bili-hint">
+          匿名拿不到<b>视频字幕</b>时，可改用「下载音频到本机 → 本地转写为文稿」补全视频正文的股票提及。
+          音频与文稿<b>只存本机</b> <code>data/bili_video/</code>、<code>data/bili_asr/</code>，
+          <b>不上传任何服务器</b>；转写用免费离线引擎（faster-whisper 或 FunASR），
+          音频下载仍走<b>现有串行限速会话</b>（不额外触发风控）。
+        </div>
+        <div class="adv-grid" style="margin-top:8px">
+          <label class="inline"><input type="checkbox" id="biliLocalVideo" /> 启用本地视频文稿</label>
+          <label>每轮转写上限 <input type="number" id="biliAsrMax" value="5" min="0" max="20" step="1" /></label>
+          <label>音频保存目录(留空=默认) <input type="text" id="biliAsrDir" placeholder="data/bili_video" style="width:200px" /></label>
+        </div>
+        <div class="controls" style="margin-top:4px">
+          <button class="btn" id="biliAsrHelp">查看引擎安装指引</button>
+        </div>
+        <pre class="bili-asr-help" id="biliAsrHelpBox" hidden></pre>
+      </div>
+      <div class="bili-cred">
+        <div class="bili-block-head"><b>可选登录凭据（SESSDATA）</b></div>
+        <div class="bili-hint">
+          B站 已对匿名访问关闭<b>视频字幕</b>接口（返回 need_login_subtitle），
+          填入你自己的 SESSDATA 可解锁字幕（视频正文里的股票提及主要来源），并让动态更稳。
+          凭据<b>仅明文保存在本机</b> <code>data/bili_cred.json</code>，可随时清除；
+          本模块<b>不会</b>做任何扫码/密码登录。
+        </div>
+        <div class="controls" style="margin-top:6px">
+          <input type="password" id="biliSessdata" placeholder="粘贴 SESSDATA=xxx 或整段 Cookie" style="width:320px" />
+          <button class="btn" id="biliCredSave">保存凭据</button>
+          <button class="btn" id="biliCredClear">清除凭据</button>
+          <span class="bili-hint" id="biliCredState"></span>
+        </div>
+      </div>
+      <div class="controls" style="margin-top:6px">
+        <button class="btn" id="biliSessionReset">重建 B站 会话</button>
+        <button class="btn" id="biliCacheClear">清空抓取缓存</button>
+        <span class="bili-hint" id="biliSessState"></span>
+      </div>
+    </details>
+
+    <div class="bili-stats" id="biliStats" hidden></div>
+    <div class="bili-notes" id="biliNotes"></div>
+
+    <div class="bili-block">
+      <div class="bili-block-head">
+        <b>被提及的股票（按权重降序）</b>
+        <span class="bili-hint">点击右侧「展开」查看每只股票出现的位置、时间与原文</span>
+      </div>
+      <div class="bili-stocks" id="biliStocks">
+        <span class="bili-hint">尚无结果，选择 UP主 与时间范围后点「开始抓取」。</span>
+      </div>
+    </div>
+
+    <div class="bili-block" id="biliSummaryBox" hidden>
+      <div class="bili-block-head">
+        <b>🧠 一键总结</b>
+        <span class="bili-hint">对本次抓取结果的机械汇总（热度 / 来源结构 / 时效 / 情绪 / 共现 / 行情印证）</span>
+      </div>
+      <div class="bili-summary" id="biliSummaryBody"></div>
+    </div>
+  </section>
+      </div>
+    </main>
+
+<footer class="bottombar">
+  <span id="dbInfo">读取数据库中…</span>
+  <span class="grow"></span>
+  <span class="footer-meme">仅供学习研究，不构成投资建议 · 涨红跌绿 🐮</span>
+</footer>
+
+  </div>
+</div>
+
+<div class="divt-panel" id="divtPanel" hidden>
+  <div class="divt-head">
+    <strong>🗓 分红时点预测</strong>
+    <span class="divt-sub" id="divtSub">按个股历史分红习惯推断本周可能除权的股票，只对这些股查分红</span>
+    <button class="divt-close" id="divtClose" title="关闭">✕</button>
+  </div>
+  <div class="divt-body">
+    <div class="divt-controls">
+      <label>查看日期 <input type="date" id="divtDate" /></label>
+      <button class="btn btn-ghost" id="divtToday">本周</button>
+      <button class="btn btn-ghost" id="divtFull" title="规则d：每年2月底全市场增量（每年仅一次）">2月底全市场</button>
+      <span class="divt-flag" id="divtFlag"></span>
+    </div>
+    <div class="divt-stats" id="divtStats"></div>
+    <div class="divt-weeks" id="divtWeeks"></div>
+    <div class="divt-list-head">
+      <span>本周候选 <b id="divtCount">0</b> 只</span>
+      <span class="hint">仅影响「同步时查哪些股」，不改动任何本地历史数据</span>
+    </div>
+    <div class="divt-list" id="divtList"></div>
+  </div>
+</div>
+<div class="meme-overlay" id="bootstrapModal" hidden style="cursor:default">
+  <div class="boot-card">
+    <h2>👋 欢迎使用筛股工作台</h2>
+    <p class="boot-sub">检测到数据库还是空的——请先选择股票范围并同步数据，<br/>同步完成后即可运行全部模块（全 A 首次建库约 3-6 分钟，日常增量约 30-60 秒）。</p>
+    <div class="boot-ranges" id="bootRanges">
+      <label class="boot-range"><input type="radio" name="bootRange" value="BJ" /> 北交所（最快，约 10-20 秒）</label>
+      <label class="boot-range"><input type="radio" name="bootRange" value="SH" /> 沪市（约 1-2 分钟）</label>
+      <label class="boot-range"><input type="radio" name="bootRange" value="SZ" /> 深市（约 2-3 分钟）</label>
+      <label class="boot-range"><input type="radio" name="bootRange" value="" /> 全 A · 沪深京（约 3-5 分钟，最完整）</label>
+    </div>
+    <div class="boot-progress" id="bootProgress" hidden>
+      <div class="overlay-progress"><div class="overlay-progress-fill" id="bootFill" style="width:0%"></div></div>
+      <div class="overlay-progress-text" id="bootProgressText">准备中…</div>
+    </div>
+    <div class="boot-actions">
+      <button class="btn btn-primary" id="btnBootSync" disabled>请先选择范围</button>
+      <span class="hint" id="bootHint">数据将存入 data/unified_data.db，可随时增量补齐</span>
+    </div>
+  </div>
+</div>
+<div class="meme-overlay" id="overlay" hidden>
+  <img id="overlayImg" src="" alt="loading" />
+  <div class="meme-overlay-text" id="overlayText"></div>
+  <div class="overlay-progress">
+    <div class="overlay-progress-fill" id="overlayFill"></div>
+  </div>
+  <div class="overlay-progress-text" id="overlayProgressText"></div>
+  <div class="overlay-actions">
+    <button class="overlay-cancel" id="btnCancelTask" title="取消当前任务">✕ 取消任务</button>
+    <button class="overlay-cancel bg" id="btnBgRun" title="收起此窗口，任务继续在后台运行，完成后右下角提示">⤵ 后台运行</button>
+  </div>
+</div>
+<button class="bg-pill" id="bgPill" hidden></button>
+<div class="gif-float" id="gifFloat" title="点击切换下一张">
+  <img id="gifFloatImg" src="/static/gifs/bunny.gif" alt="gif" draggable="false" />
+  <button class="gif-float-hide" id="gifFloatHide" title="收起">✕</button>
+</div>
+<button class="gif-float-restore" id="gifFloatRestore" title="恢复悬浮窗" hidden>🐰</button>
+
+<!-- 命令面板 -->
+<div class="cmdk" id="cmdk" hidden>
+  <div class="cmdk-bd"></div>
+  <div class="cmdk-box" role="dialog" aria-modal="true" aria-label="命令面板">
+    <div class="cmdk-input">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="cmdkInput" type="text" placeholder="搜索页签或动作…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="cmdk-list" id="cmdkList"></div>
+    <div class="cmdk-foot"><span><kbd>↑↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span class="cmdk-tip">输入中文或拼音首字母</span></div>
+  </div>
+</div>
+
+<div class="toast-host" id="toastHost"></div>
+
+<button class="to-top" id="toTop" title="回到顶部" hidden>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+<div class="page-progress" id="pageProgress"></div>
+
+<script src="/static/app.js?v=20261111a"></script>
+<script src="/static/kline.js?v=20261109a"></script>
+<script src="/static/bfilter.js?v=20261109a"></script>
+<script src="/static/monitor.js?v=20261109a"></script>
+<script src="/static/ta.js?v=20261109a"></script>
+<script src="/static/idxhub.js?v=20261109a"></script>
+<script src="/static/shell.js?v=20261111a"></script>
+</body>
+</html>
